@@ -16,6 +16,8 @@
   ],
   "scripts": {
     "dev:api": "npm run dev --workspace @wedding-planner/api",
+    "db:migrate": "npm run db:migrate --workspace @wedding-planner/api",
+    "db:seed": "npm run db:seed --workspace @wedding-planner/api",
     "dev:web": "npm run dev --workspace @wedding-planner/web",
     "build": "npm run build --workspace @wedding-planner/shared && npm run build --workspace @wedding-planner/api && npm run build --workspace @wedding-planner/web",
     "lint": "eslint . --max-warnings=0",
@@ -37,8 +39,8 @@
     "prettier": "3.6.2",
     "typescript": "5.9.3",
     "typescript-eslint": "8.75.0",
-    "vite": "6.4.6",
-    "vitest": "4.1.12"
+    "vitest": "4.1.12",
+    "vite": "6.4.6"
   },
   "overrides": {
     "vite": "$vite"

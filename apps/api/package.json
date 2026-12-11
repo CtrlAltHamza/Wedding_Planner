@@ -7,14 +7,21 @@
     "dev": "tsx watch --env-file=.env src/server.ts",
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "start": "node dist/server.js"
+    "start": "node dist/server.js",
+    "db:migrate": "node --env-file-if-exists=.env scripts/migrate.mjs",
+    "db:check-migrations": "node --env-file-if-exists=.env scripts/check-migrations.mjs",
+    "db:seed": "node --env-file-if-exists=.env --import=tsx scripts/seed.ts"
   },
   "dependencies": {
     "@wedding-planner/shared": "0.1.0",
-    "express": "4.22.3"
+    "express": "4.22.3",
+    "pg": "8.23.1",
+    "argon2": "0.45.2"
   },
   "devDependencies": {
     "@types/express": "4.17.23",
+    "@types/pg": "8.23.1",
+    "node-pg-migrate": "9.0.1",
     "@types/supertest": "6.0.3",
     "supertest": "7.1.4",
     "tsx": "4.20.6"

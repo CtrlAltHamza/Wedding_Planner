@@ -1,39 +1,35 @@
 # Implementation status
 
-Source of requirements: `wedding-planner-plan-and-prompt.md`.
+Source of requirements: `wedding-planner-plan-and-prompt.md`, with the user-approved Node 24 override in `docs/adr/0001-runtime.md`.
 
-- **Step 1 verified:** Workspaces, configuration, documentation, environment examples, lockfile, and smoke tests. Actions run 48864875865 passed all checks and npm audit with zero vulnerabilities. Verified output: `5dcef963fb311fc1e3a28ceae8cb347d972aa71f`.
-- **Step 2 verified:** Non-root multi-stage images, immutable image digests, PostgreSQL 16 with separate application and migration roles, credential setup, Compose startup and health checks. Run 48866105045 attempt 2 passed. Verified output: `8bacc1dd59c942d112c7fa2e96a8e5128b517c71`.
-- **Step 3 in progress:** CI with PostgreSQL, CodeQL, dependency auditing, Gitleaks, Trivy, and Dependabot are implemented. CodeQL, dependency audit, and Gitleaks passed in run 48867272892. Container findings are being remediated; this step is not complete.
-- **Steps 4–22 pending:** Proceed in the supplied order after Step 3 passes. The application is currently a scaffold, not a completed wedding planner.
+- **Step 1 verified:** Workspaces, configuration, policy documentation, environment examples, lockfile, smoke tests, lint, formatting, typechecks, builds and zero-vulnerability npm audit. Initial verified commit: `5dcef963fb311fc1e3a28ceae8cb347d972aa71f`.
+- **Step 2 verified:** Non-root, digest-pinned images; PostgreSQL 16; separate application and migration roles; automatic Compose startup and health checks. Initial verified commit: `8bacc1dd59c942d112c7fa2e96a8e5128b517c71`.
+- **Step 3 verified:** Node 24 CI, CodeQL, Gitleaks, npm audit, Trivy and Dependabot. Both API and web runtime images passed the high/critical vulnerability gates. Runs 48876668808 and 48876680059 passed; generated lockfile, types and image digests were committed at `0a1057ee04762256520d84243ea0b738a80f0853`.
+- **Step 4 in progress:** Versioned schema, tenant-scoped foreign keys, monetary constraints and concurrent payment guards, foreign-key indexes, update triggers, append-only application audit access, AES-256-GCM phone encryption, development-only seed, migration rollback/reapply checks, and PostgreSQL integrity tests are ready for validation.
+- **Steps 5–22 pending:** Follow the supplied order. Authentication and wedding-planning features are not implemented yet; the application remains a scaffold.
 
-## Current review
+## Review and identity
 
 Draft PR: https://github.com/CtrlAltHamza/Wedding_Planner/pull/1
 
-Remote work is on `feat/foundation`. Commits have been verified as attributed to `CtrlAltHamza` with the requested Gmail address. Main contains only repository initialization documentation.
+Work is on `feat/foundation`. Remote commits were verified as attributed to `CtrlAltHamza` with the requested Gmail address. Main contains only initialization documentation.
 
-## Current security findings and decision
+## Runtime decision
 
-The initial Trivy scan of the API image reported:
+The user approved Node 24 on 2026-12-12; do not request that approval again. It replaces the original plan's unsupported Node 20 runtime. Node 24 support ends 2028-04-30. The old Debian runtime's findings were resolved by moving to the current Alpine-based Node image and removing unused runtime package tools. The web image's BusyBox packages are patched. Do not suppress findings to pass a security gate.
 
-```text
-wedding-planner-api:scan (debian 12.13)
-Total: 44 (HIGH: 38, CRITICAL: 6)
-```
+## Database verification
 
-The image also contained vulnerable unused npm tooling. That tooling is now removed from the runtime Dockerfile, pending a new scan. The web image's BusyBox packages are being updated to the fixed version reported by Trivy.
+Migrations use `wedding_migrator`; the running API uses `wedding_app`, which cannot create tables or change migration history. Compose runs a separate migration container before starting the API.
 
-The user approved updating the runtime to supported Node 24 on 2026-12-12. Node 24 support ends 2028-04-30. The API runtime now uses the current Alpine-based Node image to replace the vulnerable Debian base. Runtime and image-digest validation are pending. Do not request this authorization again. Do not suppress container findings to pass the security gate.
+CI runs destructive migration round trips only against a dedicated `*_test` database with `NODE_ENV=test`. Synthetic seed tests use that same isolated database. Real guest data is never needed for tests.
 
-## Execution environment
+## Execution and continuation
 
-Local commands still cannot resolve GitHub/npm, access Docker's engine, or write Git metadata despite the user's permission-setting change. Do not repeatedly ask them to toggle the same setting. Use the working connected GitHub API and GitHub Actions for remote commits and validation.
+Local commands still cannot resolve GitHub/npm, access Docker's engine, or write Git metadata. The connected GitHub API and GitHub Actions provide working commits and validation. Do not repeatedly ask the user to toggle permissions.
 
-The temporary bootstrap workflow runs only on the maintainer's `feat/foundation` branch. It formats code, runs checks, and validates the Docker stack before committing generated output. Remove its write permission and temporary workflow before final review. Docker Hub token requests have intermittently returned HTTP 500; a retry succeeded for Step 2.
+The temporary bootstrap workflow is restricted to the maintainer's `feat/foundation` branch. It resolves dependency locks and image digests, formats files, and commits generated output only after checks pass. Remove the temporary write-permission workflow before final review. Docker Hub pulls have bounded retries for observed HTTP 500/504 errors.
 
-## Resuming
-
-Read the latest remote branch head and Actions results first. Remote generated formatting, lockfile and digest changes may be newer than local files. Never overwrite newer remote files with a stale local snapshot. The PR must remain in draft until checks pass.
+Always read the latest remote branch head and Actions status before editing. Generated remote files may be newer than local copies. Never overwrite them with stale local files. Keep the PR in draft until all required checks pass.
 
 No production release, deployment, or `v1.0.0` tag is appropriate until Step 22 passes.

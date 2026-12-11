@@ -19,15 +19,43 @@ jobs:
     # It commits generated formatting and immutable image digests only after all checks pass.
     permissions:
       contents: write
+    services:
+      postgres:
+        image: postgres:16.16-alpine3.25@sha256:38fc304aa5b136f221507ef048367b45c83eb46f171b72bb944de128966a79d6
+        env:
+          POSTGRES_DB: wedding_test
+          POSTGRES_USER: wedding_test
+          POSTGRES_PASSWORD: ci-only-password
+        ports: ['5433:5432']
+        options: >-
+          --health-cmd "pg_isready -U wedding_test -d wedding_test"
+          --health-interval 5s --health-timeout 3s --health-retries 20
+    env:
+      NODE_ENV: test
+      DATABASE_URL: postgres://wedding_app:ci-app-password@127.0.0.1:5433/wedding_test
+      TEST_DATABASE_URL: postgres://wedding_app:ci-app-password@127.0.0.1:5433/wedding_test
+      MIGRATION_DATABASE_URL: postgres://wedding_migrator:ci-migration-password@127.0.0.1:5433/wedding_test
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version-file: .nvmrc
-      - name: Align type definitions with the approved Node runtime
-        run: npm install --no-fund --save-dev --save-exact @types/node@24
+      - run: npm install --no-fund
       - run: node scripts/pin-images.mjs
       - run: npm run format
+      - name: Prepare isolated migration and application roles
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: 5433
+          PGPASSWORD: ci-only-password
+          POSTGRES_USER: wedding_test
+          POSTGRES_DB: wedding_test
+          APP_DATABASE_PASSWORD: ci-app-password
+          MIGRATION_DATABASE_PASSWORD: ci-migration-password
+        run: sh infra/postgres-init.sh
+      - run: npm run db:migrate
+      - run: npm run db:check-migrations --workspace @wedding-planner/api
+      - run: npm run db:migrate
       - run: npm run check
       - run: npm audit --audit-level=high
       - name: Build and start the complete stack
@@ -46,6 +74,7 @@ jobs:
           curl --fail http://localhost:8080/healthz
           curl --fail http://localhost:8080/
           docker compose --env-file .env -f infra/docker-compose.yml exec -T api node -e "fetch('http://127.0.0.1:3000/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+          docker compose --env-file .env -f infra/docker-compose.yml exec -T api node --input-type=module -e "import argon2 from 'argon2'; import {randomUUID} from 'node:crypto'; const sample=randomUUID(); const hash=await argon2.hash(sample); if(!await argon2.verify(hash,sample)) process.exit(1)"
       - name: Commit verified bootstrap output
         run: |
           git config user.name CtrlAltHamza

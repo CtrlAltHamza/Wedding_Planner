@@ -16,7 +16,9 @@ A collaborative wedding planner for events, guests, expenses, tasks, chat, and c
 
 To stop the stack while keeping data, run `docker compose --env-file .env -f infra/docker-compose.yml down`. Do not remove the database volume if it contains data you need. The role initialization script runs only for a new database volume.
 
-For frontend/backend hot reload, start only `db` with Compose, run `npm run build --workspace @wedding-planner/shared`, then run `npm run dev:api` and `npm run dev:web` in separate terminals. The runtime database role cannot create or drop tables. Migrations use a separate role. Local HTTP is a development convenience; production requires HTTPS before using authenticated sessions.
+For frontend/backend hot reload, start only `db` with Compose, run `npm run db:migrate` and `npm run build --workspace @wedding-planner/shared`, then run `npm run dev:api` and `npm run dev:web` in separate terminals. The runtime database role cannot create or drop tables. Migrations use a separate role. Compose runs migrations automatically before starting the API. Local HTTP is a development convenience; production requires HTTPS before using authenticated sessions.
+
+Optional synthetic sample data: set a strong, unique `SEED_PASSWORD` in the API environment, then run `npm run db:seed` with `NODE_ENV=development` and `NOTIFICATION_PROVIDER=mock`. The sample account is `demo@example.test`. The script is idempotent, refuses production execution, never prints credentials, and never grants guest consent.
 
 `npm run check` runs foundation checks, lint, formatting, TypeScript, tests, and production builds.
 
