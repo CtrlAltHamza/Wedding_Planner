@@ -113,7 +113,8 @@ export function createApp({
   );
   app.use(express.json({ limit: '64kb', strict: true }));
   if (authService) app.use('/api/auth', authRouter(authService, config));
-  if (authService && authorization) app.use('/api/weddings',membershipRouter(authService,authorization));
+  if (authService && authorization)
+    app.use('/api/weddings', membershipRouter(authService, authorization));
   app.use((_req, _res, next) =>
     next(new ApiError(404, 'NOT_FOUND', 'The requested resource was not found')),
   );
