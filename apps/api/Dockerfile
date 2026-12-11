@@ -1,4 +1,4 @@
-FROM node:24.24.0-alpine3.25 AS build
+FROM node:24.24.0-alpine3.25@sha256:0b019592717d952c939500c73f855a8441f7b6d0b9ad4b4cdcaf086c7de477c4 AS build
 WORKDIR /app
 COPY package.json package-lock.json .npmrc tsconfig.base.json ./
 COPY apps/api/package.json apps/api/package.json
@@ -9,7 +9,7 @@ COPY packages/shared packages/shared
 COPY apps/api apps/api
 RUN npm run build --workspace @wedding-planner/shared && npm run build --workspace @wedding-planner/api
 
-FROM node:24.24.0-alpine3.25 AS runtime
+FROM node:24.24.0-alpine3.25@sha256:0b019592717d952c939500c73f855a8441f7b6d0b9ad4b4cdcaf086c7de477c4 AS runtime
 ENV NODE_ENV=production
 WORKDIR /app
 COPY package.json package-lock.json .npmrc ./
