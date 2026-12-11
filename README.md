@@ -4,7 +4,7 @@ A collaborative wedding planner for events, guests, expenses, tasks, chat, and c
 
 ## Requirements
 
-- Node.js 20.20.2 (see `.nvmrc`), npm 10 or 11
+- Node.js 24.24.0 (see `.nvmrc`), npm 10 or 11
 - Docker Desktop with its Linux engine running (PostgreSQL 16)
 
 ## Development
@@ -20,7 +20,7 @@ For frontend/backend hot reload, start only `db` with Compose, run `npm run buil
 
 `npm run check` runs foundation checks, lint, formatting, TypeScript, tests, and production builds.
 
-The supplied [implementation plan](wedding-planner-plan-and-prompt.md) defines the 22 implementation steps. See [implementation status](docs/implementation-status.md) for verified progress and blockers. The initial scaffold is not a production release.
+The user-approved [runtime decision](docs/adr/0001-runtime.md) updates Node 20 to supported Node 24. The supplied [implementation plan](wedding-planner-plan-and-prompt.md) defines the 22 implementation steps. See [implementation status](docs/implementation-status.md) for verified progress and blockers. The initial scaffold is not a production release.
 
 ## Repository workflow
 

@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 
 const references = [
-  'node:20.20.2-bookworm-slim',
+  'node:24.24.0-alpine3.25',
   'nginx/nginx-unprivileged:1.30.9-alpine-slim',
   'postgres:16.16-alpine3.25',
 ];

@@ -24,7 +24,7 @@ Total: 44 (HIGH: 38, CRITICAL: 6)
 
 The image also contained vulnerable unused npm tooling. That tooling is now removed from the runtime Dockerfile, pending a new scan. The web image's BusyBox packages are being updated to the fixed version reported by Trivy.
 
-The official Node.js release schedule ends Node 20 support on 2026-04-30. The user has been asked whether to update the plan to supported Node 24 (support ends 2028-04-30). Do not change the fixed Node major without their answer. Do not suppress container findings to pass the security gate.
+The user approved updating the runtime to supported Node 24 on 2026-12-12. Node 24 support ends 2028-04-30. The API runtime now uses the current Alpine-based Node image to replace the vulnerable Debian base. Runtime and image-digest validation are pending. Do not request this authorization again. Do not suppress container findings to pass the security gate.
 
 ## Execution environment
 

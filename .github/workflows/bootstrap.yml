@@ -24,7 +24,8 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version-file: .nvmrc
-      - run: npm ci --no-fund
+      - name: Align type definitions with the approved Node runtime
+        run: npm install --no-fund --save-dev --save-exact @types/node@24
       - run: node scripts/pin-images.mjs
       - run: npm run format
       - run: npm run check
