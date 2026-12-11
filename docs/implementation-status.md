@@ -2,11 +2,12 @@
 
 Source of requirements: `wedding-planner-plan-and-prompt.md`.
 
-| Step                               | Status      | Evidence / remaining work                                                                                                                                                                                                                    |
-| ---------------------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1. Repository foundation           | Verified    | Actions run 48864875865 passed foundation checks, ESLint, Prettier, all workspace typechecks, 2 API smoke tests, production builds, and npm audit with zero vulnerabilities. Lockfile committed at 5dcef963fb311fc1e3a28ceae8cb347d972aa71f. |
-| 2. Docker and local infrastructure | In progress | Non-root multi-stage images, PostgreSQL 16 with separate database roles, Compose health checks, local credential setup, and immutable image pinning are ready for Docker validation in Actions.                                              |
-| 3–22                               | Pending     | Implement sequentially after the preceding step's checks pass.                                                                                                                                                                               |
+| Step | Status | Evidence / remaining work |
+| --- | --- | --- |
+| 1. Repository foundation | Verified | Actions run 48864875865 passed foundation checks, ESLint, Prettier, all workspace typechecks, 2 API smoke tests, production builds, and npm audit with zero vulnerabilities. Lockfile committed at 5dcef963fb311fc1e3a28ceae8cb347d972aa71f. |
+| 2. Docker and local infrastructure | Verified | Actions run 48866105045, attempt 2, passed complete Docker builds, startup, PostgreSQL readiness, API and web health checks, Node 20.20.2 checks and zero-vulnerability npm audit. Image digests committed at 8bacc1dd59c942d112c7fa2e96a8e5128b517c71. Attempt 1 hit a Docker Hub HTTP 500 and was retried successfully. |
+| 3. CI and security workflows | In progress | CI with PostgreSQL, CodeQL, npm audit, Gitleaks, Trivy image scanning, and Dependabot are prepared. All action references are pinned to verified commit SHAs. |
+| 4–22 | Pending | Implement sequentially after the preceding step's checks pass. |
 
 ## Environment findings
 

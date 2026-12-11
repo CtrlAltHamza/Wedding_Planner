@@ -12,6 +12,7 @@ test-results/
 Thumbs.db
 reports/
 tmp/
+.cache/
 *.pem
 *.key
 
