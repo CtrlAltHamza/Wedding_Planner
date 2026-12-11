@@ -20,7 +20,7 @@ For frontend/backend hot reload, start only `db` with Compose, run `npm run db:m
 
 Optional synthetic sample data: set a strong, unique `SEED_PASSWORD` in the API environment, then run `npm run db:seed` with `NODE_ENV=development` and `NOTIFICATION_PROVIDER=mock`. The sample account is `demo@example.test`. The script is idempotent, refuses production execution, never prints credentials, and never grants guest consent.
 
-`npm run check` runs foundation checks, lint, formatting, TypeScript, tests, and production builds.
+`npm run check` runs foundation checks, lint, formatting, TypeScript, tests with an 80% backend service coverage gate, and production builds. Authentication endpoints and local verification previews are described in [authentication](docs/authentication.md).
 
 The user-approved [runtime decision](docs/adr/0001-runtime.md) updates Node 20 to supported Node 24. The supplied [implementation plan](wedding-planner-plan-and-prompt.md) defines the 22 implementation steps. See [implementation status](docs/implementation-status.md) for verified progress and blockers. The initial scaffold is not a production release.
 
