@@ -1,0 +1,39 @@
+name: Foundation validation
+
+on:
+  push:
+    branches: [feat/foundation]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: foundation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  foundation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # Temporary bootstrap job: produce the initial lockfile and commit only after checks pass.
+    # This job is restricted to the maintainer's foundation branch and is removed after bootstrap.
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version-file: .nvmrc
+      - run: npm install --no-fund
+      - run: npm run format
+      - run: npm run check
+      - run: npm audit --audit-level=high
+      - name: Commit verified bootstrap output
+        run: |
+          git config user.name CtrlAltHamza
+          git config user.email mhamzakhurram121@gmail.com
+          git add --all
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: finalize verified foundation and dependency lockfile"
+            git push origin HEAD:feat/foundation
+          fi

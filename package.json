@@ -1,0 +1,35 @@
+{
+  "name": "wedding-planner",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "A secure collaborative wedding and event planner",
+  "license": "MIT",
+  "engines": { "node": ">=20.19.0 <21", "npm": ">=10 <12" },
+  "workspaces": ["apps/api", "apps/web", "packages/shared"],
+  "scripts": {
+    "dev:api": "npm run dev --workspace @wedding-planner/api",
+    "dev:web": "npm run dev --workspace @wedding-planner/web",
+    "build": "npm run build --workspace @wedding-planner/shared && npm run build --workspace @wedding-planner/api && npm run build --workspace @wedding-planner/web",
+    "lint": "eslint . --max-warnings=0",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "check:foundation": "node --test scripts/foundation.test.mjs",
+    "check": "npm run check:foundation && npm run lint && npm run format:check && npm run typecheck && npm test && npm run build"
+  },
+  "devDependencies": {
+    "@eslint/js": "9.39.1",
+    "@types/node": "20.19.9",
+    "eslint": "9.39.1",
+    "eslint-plugin-react-hooks": "5.2.0",
+    "eslint-plugin-react-refresh": "0.4.20",
+    "globals": "16.5.0",
+    "prettier": "3.6.2",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.46.2",
+    "vitest": "3.2.4"
+  }
+}

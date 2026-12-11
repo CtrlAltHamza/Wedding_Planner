@@ -1,0 +1,8 @@
+title = "Wedding Planner secret scanning"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Explicit non-secret local database example"
+regexes = ['''postgres://wedding:replace-locally@localhost:5432/wedding''']

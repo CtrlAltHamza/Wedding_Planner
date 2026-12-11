@@ -1,0 +1,28 @@
+:root {
+  color-scheme: light;
+  font-family: system-ui, sans-serif;
+  color: #193c32;
+  background: #faf8f2;
+}
+
+body {
+  margin: 0;
+}
+
+main {
+  max-width: 60rem;
+  margin: 10vh auto;
+  padding: 2rem;
+}
+
+h1 {
+  font-family: Georgia, serif;
+  font-size: clamp(2.8rem, 8vw, 6rem);
+  font-weight: 400;
+  margin: 1rem 0;
+}
+
+.eyebrow {
+  font-size: 0.8rem;
+  letter-spacing: 0.18em;
+}
