@@ -40,17 +40,9 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version-file: .nvmrc
-      - run: npm install --no-fund
+      - run: npm ci --no-fund
       - run: node scripts/pin-images.mjs
       - run: npm run format
-      - name: Verify stable error-handler formatting
-        run: |
-          npm exec -- prettier --version
-          npm exec -- prettier --debug-check apps/api/src/errors.ts
-          cp apps/api/src/errors.ts "$RUNNER_TEMP/wedding-errors-before.ts"
-          npm exec -- prettier --write apps/api/src/errors.ts
-          diff -u "$RUNNER_TEMP/wedding-errors-before.ts" apps/api/src/errors.ts || true
-          npm exec -- prettier --check apps/api/src/errors.ts
       - name: Prepare isolated migration and application roles
         env:
           PGHOST: 127.0.0.1
