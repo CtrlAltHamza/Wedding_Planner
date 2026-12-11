@@ -2,15 +2,15 @@
 
 All endpoints use JSON under `/api/auth`. Validation errors return 400; authentication errors return 401; invalid CSRF or unverified accounts return 403; lockout and request limits return 429. Responses include a server-generated request ID. Passwords, email addresses, cookies, tokens and email URLs are excluded from application logs.
 
-| Method | Path | Body / requirements | Result |
-| --- | --- | --- | --- |
-| POST | /signup | displayName, email, password | 202, generic verification message |
-| POST | /resend-verification | email | 202, generic response; one proof per minute |
-| POST | /verify-email | token | 200; proof consumed once |
-| POST | /login | email, password | accessToken and public user; refresh/CSRF cookies |
-| POST | /refresh | empty object; refresh cookie and X-CSRF-Token header | rotated cookies and accessToken |
-| POST | /logout | empty object; matching CSRF when a cookie is present | 204; family revoked, cookies cleared |
-| GET | /me | Authorization: Bearer accessToken | public user |
+| Method | Path                 | Body / requirements                                  | Result                                            |
+| ------ | -------------------- | ---------------------------------------------------- | ------------------------------------------------- |
+| POST   | /signup              | displayName, email, password                         | 202, generic verification message                 |
+| POST   | /resend-verification | email                                                | 202, generic response; one proof per minute       |
+| POST   | /verify-email        | token                                                | 200; proof consumed once                          |
+| POST   | /login               | email, password                                      | accessToken and public user; refresh/CSRF cookies |
+| POST   | /refresh             | empty object; refresh cookie and X-CSRF-Token header | rotated cookies and accessToken                   |
+| POST   | /logout              | empty object; matching CSRF when a cookie is present | 204; family revoked, cookies cleared              |
+| GET    | /me                  | Authorization: Bearer accessToken                    | public user                                       |
 
 Passwords require 12–128 characters including uppercase, lowercase, a digit and a symbol. Argon2id uses 19 MiB, two iterations, parallelism one. Five failed logins lock the account for 15 minutes, with increasing response delays outside the transaction. Unknown identities receive a dummy password verification and generic failure.
 
