@@ -1,8 +1,81 @@
+import { randomUUID } from 'node:crypto';
 import express from 'express';
+import cors from 'cors';
+import helmet from 'helmet';
+import { rateLimit } from 'express-rate-limit';
+import type { Logger } from 'pino';
+import type { AppConfig } from './config.js';
+import { ApiError, errorHandler } from './errors.js';
+import { createLogger, safeErrorCode } from './logger.js';
 
-export function createApp() {
+export interface AppDependencies {
+  config: AppConfig;
+  database?: { query: (text: string) => Promise<unknown> };
+  logger?: Logger;
+}
+
+export function createApp({ config, database, logger = createLogger(config.nodeEnv === 'test' ? 'silent' : 'info') }: AppDependencies) {
   const app = express();
   app.disable('x-powered-by');
+  app.disable('etag');
+  app.set('trust proxy', config.trustProxyHops);
+  app.use((req, res, next) => {
+    const requestId = randomUUID();
+    res.locals.requestId = requestId;
+    res.setHeader('X-Request-Id', requestId);
+    res.setHeader('Cache-Control', 'no-store');
+    const start = performance.now();
+    res.on('finish', () => logger.info({
+      event: 'http_request', requestId,
+      method: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS'].includes(req.method) ? req.method : 'OTHER',
+      route: typeof req.route?.path === 'string' ? req.route.path : 'unmatched',
+      status: res.statusCode, durationMs: Math.round((performance.now() - start) * 100) / 100,
+    }));
+    next();
+  });
+  app.use(helmet({
+    contentSecurityPolicy: {
+      directives: {
+        defaultSrc: ["'self'"], scriptSrc: ["'self'"], styleSrc: ["'self'"],
+        imgSrc: ["'self'", 'data:'], connectSrc: ["'self'"], fontSrc: ["'self'"],
+        objectSrc: ["'none'"], frameAncestors: ["'none'"], baseUri: ["'none'"], formAction: ["'self'"],
+        upgradeInsecureRequests: null,
+      },
+    },
+    strictTransportSecurity: config.nodeEnv === 'production' ? { maxAge: 31536000, includeSubDomains: true } : false,
+    referrerPolicy: { policy: 'no-referrer' },
+  }));
+  app.use(cors({
+    credentials: true,
+    origin: (origin, callback) => {
+      if (!origin || config.webOrigins.includes(origin)) callback(null, true);
+      else callback(new ApiError(403, 'ORIGIN_DENIED', 'Origin is not allowed'));
+    },
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'X-CSRF-Token'],
+    exposedHeaders: ['X-Request-Id'],
+    maxAge: 600,
+  }));
   app.get('/healthz', (_req, res) => res.json({ status: 'ok' }));
+  app.get('/readyz', async (_req, res) => {
+    try {
+      if (!database) throw new Error('Database is unavailable');
+      await database.query('SELECT 1 FROM public.users LIMIT 0');
+      res.json({ status: 'ready' });
+    } catch (error) {
+      logger.warn({ event: 'readiness_failed', requestId: res.locals.requestId, code: safeErrorCode(error) });
+      res.status(503).json({ status: 'not_ready' });
+    }
+  });
+  app.use(rateLimit({
+    windowMs: 60_000,
+    limit: config.rateLimitMax,
+    standardHeaders: 'draft-8',
+    legacyHeaders: false,
+    handler: (_req, _res, next) => next(new ApiError(429, 'RATE_LIMITED', 'Too many requests; try again shortly')),
+  }));
+  app.use(express.json({ limit: '64kb', strict: true }));
+  app.use((_req, _res, next) => next(new ApiError(404, 'NOT_FOUND', 'The requested resource was not found')));
+  app.use(errorHandler(logger));
   return app;
 }

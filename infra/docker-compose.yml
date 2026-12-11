@@ -53,6 +53,7 @@ services:
       REPORT_SIGNING_SECRET: ${REPORT_SIGNING_SECRET:?Generate .env}
       NOTIFICATION_PROVIDER: mock
       COOKIE_SECURE: 'true'
+      TRUST_PROXY_HOPS: '1'
     depends_on:
       db:
         condition: service_healthy
