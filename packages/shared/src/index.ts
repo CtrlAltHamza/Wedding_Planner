@@ -26,3 +26,7 @@ export const verificationSchema = z.object({ token: secretTokenSchema }).strict(
 export const resendVerificationSchema = z.object({ email: emailSchema }).strict();
 export const emptyBodySchema = z.object({}).strict();
 export type SignupInput = z.infer<typeof signupSchema>;
+
+export const weddingRoleSchema = z.enum(['owner', 'editor', 'viewer']);
+export type WeddingRole = z.infer<typeof weddingRoleSchema>;
+export const memberRoleSchema = z.object({ role: weddingRoleSchema }).strict();

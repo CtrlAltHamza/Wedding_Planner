@@ -1,3 +1,5 @@
+import { membershipRouter } from './authorization.js';
+import type { AuthorizationService } from './services/authorization.js';
 import { authRouter } from './auth.js';
 import type { AuthService } from './services/auth.js';
 import { randomUUID } from 'node:crypto';
@@ -13,6 +15,7 @@ import { createLogger, safeErrorCode } from './logger.js';
 export interface AppDependencies {
   config: AppConfig;
   authService?: AuthService;
+  authorization?: AuthorizationService;
   database?: { query: (text: string) => Promise<unknown> };
   logger?: Logger;
 }
@@ -21,6 +24,7 @@ export function createApp({
   config,
   database,
   authService,
+  authorization,
   logger = createLogger(config.nodeEnv === 'test' ? 'silent' : 'info'),
 }: AppDependencies) {
   const app = express();
@@ -109,6 +113,7 @@ export function createApp({
   );
   app.use(express.json({ limit: '64kb', strict: true }));
   if (authService) app.use('/api/auth', authRouter(authService, config));
+  if (authService && authorization) app.use('/api/weddings',membershipRouter(authService,authorization));
   app.use((_req, _res, next) =>
     next(new ApiError(404, 'NOT_FOUND', 'The requested resource was not found')),
   );
