@@ -24,7 +24,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck": "npm run build --workspace @wedding-planner/shared && npm run typecheck --workspaces --if-present",
-    "test": "vitest run",
+    "test": "vitest run --coverage",
     "test:watch": "vitest",
     "check:foundation": "node --test scripts/foundation.test.mjs",
     "check": "npm run check:foundation && npm run lint && npm run format:check && npm run typecheck && npm test && npm run build",
@@ -41,7 +41,8 @@
     "typescript": "5.9.3",
     "typescript-eslint": "8.75.0",
     "vitest": "4.1.12",
-    "vite": "6.4.6"
+    "vite": "6.4.6",
+    "@vitest/coverage-v8": "4.1.12"
   },
   "overrides": {
     "vite": "$vite"

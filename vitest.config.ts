@@ -6,5 +6,6 @@ export default defineConfig({
     environment: 'node',
     restoreMocks: true,
     fileParallelism: false,
+    coverage: { provider: 'v8', include: ['apps/api/src/services/**/*.ts'], reporter: ['text', 'json-summary', 'lcov'], thresholds: { lines: 80, statements: 80, functions: 80, branches: 80 } },
   },
 });

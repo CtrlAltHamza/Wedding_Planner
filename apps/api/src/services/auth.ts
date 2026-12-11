@@ -100,7 +100,7 @@ export class AuthService {
     });
     return { message: 'Email verified. You can sign in.' };
   }
-  private async createSession(c: PoolClient, u: UserRow, familyId = randomUUID(), parentId: string | null = null,
+  private async createSession(c: PoolClient, u: UserRow, familyId: string = randomUUID(), parentId: string | null = null,
     expiresAt = new Date(Date.now()+30*24*60*60*1000)): Promise<Session> {
     const refreshToken = opaque(), csrfToken = opaque();
     await c.query('INSERT INTO refresh_tokens(user_id,family_id,parent_id,token_hash,csrf_hash,expires_at) VALUES($1,$2,$3,$4,$5,$6)',
@@ -159,7 +159,10 @@ export class AuthService {
         return { revoked: row.family_id };
       }
       const u = (await c.query<UserRow>('SELECT * FROM users WHERE id=$1', [row.user_id])).rows[0];
-      if (!u?.verified_at) return { revoked: row.family_id };
+      if (!u?.verified_at) {
+        await c.query('UPDATE refresh_tokens SET revoked_at=COALESCE(revoked_at,now()) WHERE family_id=$1', [row.family_id]);
+        return { revoked: row.family_id };
+      }
       await c.query('UPDATE refresh_tokens SET revoked_at=now() WHERE id=$1', [row.id]);
       return { session: await this.createSession(c, u, row.family_id, row.id, row.expires_at) };
     });
