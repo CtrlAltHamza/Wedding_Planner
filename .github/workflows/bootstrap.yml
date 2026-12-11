@@ -1,4 +1,4 @@
-name: Foundation validation
+name: Implementation validation
 
 on:
   push:
@@ -15,8 +15,8 @@ jobs:
   foundation:
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    # Temporary bootstrap job: produce the initial lockfile and commit only after checks pass.
-    # This job is restricted to the maintainer's foundation branch and is removed after bootstrap.
+    # Temporary bootstrap job restricted to the maintainer's implementation branch.
+    # It commits generated formatting and immutable image digests only after all checks pass.
     permissions:
       contents: write
     steps:
@@ -24,21 +24,32 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version-file: .nvmrc
-      - name: Install patched foundation dependencies
-        run: |
-          npm install --no-fund
-          npm install --no-fund --save-exact express@4 --workspace @wedding-planner/api
-          npm dedupe
-          npm audit fix
+      - run: npm ci --no-fund
+      - run: node scripts/pin-images.mjs
       - run: npm run format
       - run: npm run check
       - run: npm audit --audit-level=high
+      - name: Build and start the complete stack
+        run: |
+          node scripts/setup-local.mjs
+          sh -n infra/postgres-init.sh
+          docker compose --env-file .env -f infra/docker-compose.yml config --quiet
+          docker compose --env-file .env -f infra/docker-compose.yml up --build --wait --wait-timeout 180
+          curl --fail http://localhost:8080/healthz
+          curl --fail http://localhost:8080/
+          docker compose --env-file .env -f infra/docker-compose.yml exec -T api node -e "fetch('http://127.0.0.1:3000/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
       - name: Commit verified bootstrap output
         run: |
           git config user.name CtrlAltHamza
           git config user.email mhamzakhurram121@gmail.com
           git add --all
           if ! git diff --cached --quiet; then
-            git commit -m "chore: finalize verified foundation and dependency lockfile"
+            git commit -m "chore: finalize verified container infrastructure"
             git push origin HEAD:feat/foundation
+          fi
+      - name: Clean up ephemeral CI containers
+        if: always()
+        run: |
+          if [ -f .env ]; then
+            docker compose --env-file .env -f infra/docker-compose.yml down --volumes --remove-orphans
           fi

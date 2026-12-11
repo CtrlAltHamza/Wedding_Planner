@@ -4,15 +4,19 @@ A collaborative wedding planner for events, guests, expenses, tasks, chat, and c
 
 ## Requirements
 
-- Node.js 20.19.5 (see `.nvmrc`), npm 10 or 11
+- Node.js 20.20.2 (see `.nvmrc`), npm 10 or 11
 - Docker Desktop with its Linux engine running (PostgreSQL 16)
 
 ## Development
 
-1. Install the pinned Node version, then run `npm ci` once a lockfile has been generated.
-2. Copy `apps/api/.env.example` to `apps/api/.env`. Generate independent secrets locally; never commit them.
-3. Run `npm run build --workspace @wedding-planner/shared`.
-4. Run `npm run dev:api` and `npm run dev:web` in separate terminals.
+1. Install the pinned Node version, then run `npm ci`.
+2. Run `node scripts/setup-local.mjs` once to generate independent local credentials. Existing environment files are never overwritten.
+3. Run `docker compose --env-file .env -f infra/docker-compose.yml up --build --wait` to build and start PostgreSQL, API, and web containers automatically.
+4. Open `http://localhost:8080`.
+
+To stop the stack while keeping data, run `docker compose --env-file .env -f infra/docker-compose.yml down`. Do not remove the database volume if it contains data you need. The role initialization script runs only for a new database volume.
+
+For frontend/backend hot reload, start only `db` with Compose, run `npm run build --workspace @wedding-planner/shared`, then run `npm run dev:api` and `npm run dev:web` in separate terminals. The runtime database role cannot create or drop tables. Migrations use a separate role. Local HTTP is a development convenience; production requires HTTPS before using authenticated sessions.
 
 `npm run check` runs foundation checks, lint, formatting, TypeScript, tests, and production builds.
 
