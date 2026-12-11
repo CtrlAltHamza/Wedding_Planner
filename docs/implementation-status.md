@@ -2,29 +2,38 @@
 
 Source of requirements: `wedding-planner-plan-and-prompt.md`.
 
-| Step | Status | Evidence / remaining work |
-| --- | --- | --- |
-| 1. Repository foundation | Verified | Actions run 48864875865 passed foundation checks, ESLint, Prettier, all workspace typechecks, 2 API smoke tests, production builds, and npm audit with zero vulnerabilities. Lockfile committed at 5dcef963fb311fc1e3a28ceae8cb347d972aa71f. |
-| 2. Docker and local infrastructure | Verified | Actions run 48866105045, attempt 2, passed complete Docker builds, startup, PostgreSQL readiness, API and web health checks, Node 20.20.2 checks and zero-vulnerability npm audit. Image digests committed at 8bacc1dd59c942d112c7fa2e96a8e5128b517c71. Attempt 1 hit a Docker Hub HTTP 500 and was retried successfully. |
-| 3. CI and security workflows | In progress | CI with PostgreSQL, CodeQL, npm audit, Gitleaks, Trivy image scanning, and Dependabot are prepared. All action references are pinned to verified commit SHAs. |
-| 4–22 | Pending | Implement sequentially after the preceding step's checks pass. |
+- **Step 1 verified:** Workspaces, configuration, documentation, environment examples, lockfile, and smoke tests. Actions run 48864875865 passed all checks and npm audit with zero vulnerabilities. Verified output: `5dcef963fb311fc1e3a28ceae8cb347d972aa71f`.
+- **Step 2 verified:** Non-root multi-stage images, immutable image digests, PostgreSQL 16 with separate application and migration roles, credential setup, Compose startup and health checks. Run 48866105045 attempt 2 passed. Verified output: `8bacc1dd59c942d112c7fa2e96a8e5128b517c71`.
+- **Step 3 in progress:** CI with PostgreSQL, CodeQL, dependency auditing, Gitleaks, Trivy, and Dependabot are implemented. CodeQL, dependency audit, and Gitleaks passed in run 48867272892. Container findings are being remediated; this step is not complete.
+- **Steps 4–22 pending:** Proceed in the supplied order after Step 3 passes. The application is currently a scaffold, not a completed wedding planner.
 
-## Environment findings
+## Current review
 
-- The supplied project folder initially contained only the plan, with no Git metadata.
-- GitHub repository `CtrlAltHamza/Wedding_Planner` exists and is empty.
-- Shell network resolution to `github.com` and `registry.npmjs.org` failed. The connected GitHub API can read the repository.
-- Installed shell runtime is Node 26.13.1; the fixed project stack requires Node 20.
-- Docker CLI is installed. After the user started Docker Desktop, engine access failed with permission denied from this session.
-- Git initialization failed because the active workspace policy protects `.git` as read-only. No local commit was created. The connected GitHub API subsequently initialized `main` and created `feat/foundation`.
-- User enabled Full access and reopened the task, but local networking, Docker engine access, and Git writes still fail in the effective execution environment. Do not repeatedly ask the user to toggle the same setting.
-- GitHub connection does not need reauthorization. Remote commits were verified as attributed to `CtrlAltHamza` and the requested Gmail address.
-- Draft PR: https://github.com/CtrlAltHamza/Wedding_Planner/pull/1
-- Temporary foundation validation workflow runs on `feat/foundation`, using Node 20. It installs dependencies, formats files, runs checks and audit, and commits its lockfile only after success. Remove the temporary write-permission workflow once bootstrap is complete.
-- Successful foundation validation: https://github.com/CtrlAltHamza/Wedding_Planner/actions/runs/48864875865
+Draft PR: https://github.com/CtrlAltHamza/Wedding_Planner/pull/1
+
+Remote work is on `feat/foundation`. Commits have been verified as attributed to `CtrlAltHamza` with the requested Gmail address. Main contains only repository initialization documentation.
+
+## Current security findings and decision
+
+The initial Trivy scan of the API image reported:
+
+```text
+wedding-planner-api:scan (debian 12.13)
+Total: 44 (HIGH: 38, CRITICAL: 6)
+```
+
+The image also contained vulnerable unused npm tooling. That tooling is now removed from the runtime Dockerfile, pending a new scan. The web image's BusyBox packages are being updated to the fixed version reported by Trivy.
+
+The official Node.js release schedule ends Node 20 support on 2026-04-30. The user has been asked whether to update the plan to supported Node 24 (support ends 2028-04-30). Do not change the fixed Node major without their answer. Do not suppress container findings to pass the security gate.
+
+## Execution environment
+
+Local commands still cannot resolve GitHub/npm, access Docker's engine, or write Git metadata despite the user's permission-setting change. Do not repeatedly ask them to toggle the same setting. Use the working connected GitHub API and GitHub Actions for remote commits and validation.
+
+The temporary bootstrap workflow runs only on the maintainer's `feat/foundation` branch. It formats code, runs checks, and validates the Docker stack before committing generated output. Remove its write permission and temporary workflow before final review. Docker Hub token requests have intermittently returned HTTP 500; a retry succeeded for Step 2.
 
 ## Resuming
 
-Use the connected GitHub tools to inspect the latest `feat/foundation` head and Actions status before editing. Remote formatting and lockfile changes may be newer than the local scaffold. Local Git metadata is unavailable. Do not overwrite newer remote files with stale local copies. Keep the PR in draft until foundation checks pass; proceed through the remaining numbered steps after verification.
+Read the latest remote branch head and Actions results first. Remote generated formatting, lockfile and digest changes may be newer than local files. Never overwrite newer remote files with a stale local snapshot. The PR must remain in draft until checks pass.
 
-No production release or `v1.0.0` tag is appropriate until Step 22 passes.
+No production release, deployment, or `v1.0.0` tag is appropriate until Step 22 passes.
