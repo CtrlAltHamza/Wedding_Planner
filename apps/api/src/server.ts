@@ -1,3 +1,4 @@
+import { CoreService } from './services/core.js';
 import { AuthorizationService } from './services/authorization.js';
 import { AuthService } from './services/auth.js';
 import { createEmailSender } from './services/email.js';
@@ -14,12 +15,14 @@ try {
     logger.error({ event: 'database_connection_failed', code: safeErrorCode(error) }),
   );
   const authService = await AuthService.create(database, config, createEmailSender(config));
+  const authorization = new AuthorizationService(database);
   const app = createApp({
     config,
     database,
     logger,
     authService,
-    authorization: new AuthorizationService(database),
+    authorization,
+    coreService: new CoreService(database, authorization, config),
   });
   let queueWork: Promise<unknown> | undefined;
   const worker = setInterval(() => {

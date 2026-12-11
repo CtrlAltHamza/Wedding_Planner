@@ -1,3 +1,6 @@
+import { coreRouter } from './core.js';
+import { openApiDocument } from './openapi.js';
+import type { CoreService } from './services/core.js';
 import { membershipRouter } from './authorization.js';
 import type { AuthorizationService } from './services/authorization.js';
 import { authRouter } from './auth.js';
@@ -16,6 +19,7 @@ export interface AppDependencies {
   config: AppConfig;
   authService?: AuthService;
   authorization?: AuthorizationService;
+  coreService?: CoreService;
   database?: { query: (text: string) => Promise<unknown> };
   logger?: Logger;
 }
@@ -25,6 +29,7 @@ export function createApp({
   database,
   authService,
   authorization,
+  coreService,
   logger = createLogger(config.nodeEnv === 'test' ? 'silent' : 'info'),
 }: AppDependencies) {
   const app = express();
@@ -115,6 +120,8 @@ export function createApp({
   if (authService) app.use('/api/auth', authRouter(authService, config));
   if (authService && authorization)
     app.use('/api/weddings', membershipRouter(authService, authorization));
+  app.get('/api/openapi.json',(_req,res)=>res.json(openApiDocument));
+  if(authService && authorization && coreService) app.use('/api',coreRouter(authService,authorization,coreService));
   app.use((_req, _res, next) =>
     next(new ApiError(404, 'NOT_FOUND', 'The requested resource was not found')),
   );

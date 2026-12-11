@@ -30,3 +30,37 @@ export type SignupInput = z.infer<typeof signupSchema>;
 export const weddingRoleSchema = z.enum(['owner', 'editor', 'viewer']);
 export type WeddingRole = z.infer<typeof weddingRoleSchema>;
 export const memberRoleSchema = z.object({ role: weddingRoleSchema }).strict();
+
+export const categorySchema = z.enum(['food','hall','decor','photography','transport','attire','other']);
+export const rsvpSchema = z.enum(['pending','accepted','declined','tentative']);
+export const timezoneSchema = z.string().max(100).refine(value => { try { new Intl.DateTimeFormat('en',{timeZone:value}); return true; } catch { return false; } },'Use an IANA time zone');
+export const phoneSchema = z.string().regex(/^\+[1-9]\d{7,14}$/);
+const text = (max:number) => z.string().trim().min(1).max(max);
+const minor = z.number().int().min(0).max(2147483647);
+const nonempty = (value:object) => Object.keys(value).length>0;
+export const paginationSchema = z.object({
+  limit:z.coerce.number().int().min(1).max(100).default(25),
+  offset:z.coerce.number().int().min(0).max(100000).default(0),
+  search:z.string().trim().max(120).default(''),
+  sort:z.enum(['name','createdAt','startsAt','dueAt']).default('createdAt'),
+  direction:z.enum(['asc','desc']).default('desc'),
+  status:z.string().max(30).optional(),
+}).strict();
+const weddingFields = z.object({ name:text(160), weddingDate:z.iso.date(), timezone:timezoneSchema, currency:z.string().regex(/^[A-Z]{3}$/), totalBudgetMinor:minor }).strict();
+export const weddingCreateSchema = weddingFields.extend({timezone:timezoneSchema.default('Asia/Karachi'),currency:z.string().regex(/^[A-Z]{3}$/).default('PKR'),totalBudgetMinor:minor.default(0)});
+export const weddingPatchSchema = weddingFields.partial().refine(nonempty,'Provide at least one field');
+const eventFields = z.object({name:text(160),type:z.enum(['mehndi','barat','walima','reception','other']),startsAt:z.iso.datetime({offset:true}),endsAt:z.iso.datetime({offset:true}).nullable(),timezone:timezoneSchema,venue:z.string().trim().max(200),address:z.string().trim().max(500)}).strict();
+export const eventCreateSchema = eventFields.extend({type:eventFields.shape.type.default('other'),endsAt:eventFields.shape.endsAt.default(null),timezone:timezoneSchema.default('Asia/Karachi'),venue:z.string().trim().max(200).default(''),address:z.string().trim().max(500).default('')}).refine(d=>!d.endsAt || Date.parse(d.endsAt)>=Date.parse(d.startsAt),'End must follow start');
+export const eventPatchSchema = eventFields.partial().refine(nonempty,'Provide at least one field');
+const guestFields = z.object({name:text(120),phone:phoneSchema,partySize:z.number().int().min(1).max(20),rsvpStatus:rsvpSchema,consent:z.boolean(),consentSource:z.string().trim().min(1).max(200).nullable()}).strict();
+export const guestCreateSchema = guestFields.extend({partySize:guestFields.shape.partySize.default(1),rsvpStatus:rsvpSchema.default('pending'),consent:z.boolean().default(false),consentSource:guestFields.shape.consentSource.default(null)}).refine(d=>!d.consent||!!d.consentSource,'Consent requires evidence');
+export const guestPatchSchema = guestFields.partial().refine(nonempty,'Provide at least one field').refine(d=>d.consent!==true||!!d.consentSource,'Consent requires evidence');
+const taskFields=z.object({title:text(200),eventId:uuidSchema.nullable(),assignedTo:uuidSchema.nullable(),status:z.enum(['todo','in_progress','done','blocked']),dueAt:z.iso.datetime({offset:true}).nullable()}).strict();
+export const taskCreateSchema=taskFields.extend({eventId:taskFields.shape.eventId.default(null),assignedTo:taskFields.shape.assignedTo.default(null),status:taskFields.shape.status.default('todo'),dueAt:taskFields.shape.dueAt.default(null)});
+export const taskPatchSchema=taskFields.partial().refine(nonempty,'Provide at least one field');
+const vendorFields=z.object({name:text(160),category:categorySchema,phone:phoneSchema.nullable(),email:emailSchema.nullable(),notes:z.string().trim().max(2000)}).strict();
+export const vendorCreateSchema=vendorFields.extend({phone:vendorFields.shape.phone.default(null),email:vendorFields.shape.email.default(null),notes:z.string().trim().max(2000).default('')});
+export const vendorPatchSchema=vendorFields.partial().refine(nonempty,'Provide at least one field');
+export const eventGuestSchema=z.object({rsvpStatus:rsvpSchema.default('pending')}).strict();
+export const invitationSchema=z.object({email:emailSchema,role:z.enum(['editor','viewer'])}).strict();
+export const invitationAcceptSchema=z.object({token:secretTokenSchema}).strict();
