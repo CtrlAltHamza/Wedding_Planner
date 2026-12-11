@@ -43,6 +43,8 @@ jobs:
       - run: npm ci --no-fund
       - run: node scripts/pin-images.mjs
       - run: npm run format
+      - name: Normalize multiline test formatting
+        run: npx prettier --write apps/api/src/core.test.ts
       - name: Prepare isolated migration and application roles
         env:
           PGHOST: 127.0.0.1
