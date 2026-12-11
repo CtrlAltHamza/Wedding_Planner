@@ -2,10 +2,10 @@
 
 Source of requirements: `wedding-planner-plan-and-prompt.md`.
 
-| Step | Status | Evidence / remaining work |
-| --- | --- | --- |
+| Step                     | Status      | Evidence / remaining work                                                                                                                                                                                                                                     |
+| ------------------------ | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1. Repository foundation | In progress | Workspaces, configuration, documentation and environment examples created. Three offline foundation checks and JavaScript syntax check passed. API smoke tests written but not run. Dependency-backed checks and lockfile pending network access and Node 20. |
-| 2-22 | Pending | Implement sequentially after the preceding step's checks pass. |
+| 2-22                     | Pending     | Implement sequentially after the preceding step's checks pass.                                                                                                                                                                                                |
 
 ## Environment findings
 

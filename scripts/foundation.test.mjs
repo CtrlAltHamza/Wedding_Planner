@@ -31,8 +31,15 @@ test('secrets and build artifacts are ignored while examples remain trackable', 
 
 test('foundation policy documents and source entry points exist', () => {
   for (const path of [
-    'README.md', 'LICENSE', 'SECURITY.md', 'CONTRIBUTING.md', '.nvmrc',
-    'eslint.config.mjs', '.gitleaks.toml', 'apps/api/src/server.ts', 'apps/web/src/main.tsx',
+    'README.md',
+    'LICENSE',
+    'SECURITY.md',
+    'CONTRIBUTING.md',
+    '.nvmrc',
+    'eslint.config.mjs',
+    '.gitleaks.toml',
+    'apps/api/src/server.ts',
+    'apps/web/src/main.tsx',
   ]) {
     assert.ok(existsSync(new URL(`../${path}`, import.meta.url)), path);
   }
