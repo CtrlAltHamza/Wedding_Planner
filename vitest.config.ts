@@ -5,5 +5,6 @@ export default defineConfig({
     include: ['apps/*/src/**/*.test.ts', 'packages/*/src/**/*.test.ts'],
     environment: 'node',
     restoreMocks: true,
+    fileParallelism: false,
   },
 });

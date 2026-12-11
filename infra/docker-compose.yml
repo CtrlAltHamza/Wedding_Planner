@@ -44,7 +44,8 @@ services:
     init: true
     restart: unless-stopped
     environment:
-      NODE_ENV: production
+      NODE_ENV: development
+      EMAIL_PROVIDER: mock
       PORT: 3000
       DATABASE_URL: postgres://wedding_app:${APP_DATABASE_PASSWORD:?Generate .env}@db:5432/wedding
       WEB_ORIGIN: http://localhost:${WEB_PORT:-8080}

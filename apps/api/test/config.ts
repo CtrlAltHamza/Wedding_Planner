@@ -12,6 +12,7 @@ export function testEnvironment(overrides: NodeJS.ProcessEnv = {}): NodeJS.Proce
     REPORT_SIGNING_SECRET: secret(),
     WEB_ORIGIN: 'http://localhost:5173',
     COOKIE_SECURE: 'true',
+    ...(overrides.NODE_ENV === 'production' ? { EMAIL_PROVIDER: 'smtp', EMAIL_FROM: 'noreply@example.com', SMTP_HOST: 'smtp.example.test', SMTP_USER: 'fixture', SMTP_PASSWORD: 'synthetic-only-password' } : {}),
     ...overrides,
   };
 }

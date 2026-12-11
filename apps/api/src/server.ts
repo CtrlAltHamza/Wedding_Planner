@@ -1,3 +1,5 @@
+import { AuthService } from './services/auth.js';
+import { createEmailSender } from './services/email.js';
 import { createApp } from './app.js';
 import { loadConfig } from './config.js';
 import { createDatabase } from './db.js';
@@ -10,7 +12,15 @@ try {
   database.on('error', (error) =>
     logger.error({ event: 'database_connection_failed', code: safeErrorCode(error) }),
   );
-  const app = createApp({ config, database, logger });
+  const authService = await AuthService.create(database, config, createEmailSender(config));
+  const app = createApp({ config, database, logger, authService });
+  let queueWork: Promise<unknown> | undefined;
+  const worker = setInterval(() => {
+    if (queueWork) return;
+    queueWork = authService.processEmailQueueOnce()
+      .catch(() => logger.error({ event: 'verification_queue_failed' }))
+      .finally(() => { queueWork = undefined; });
+  }, 1000).unref();
   let stopping = false;
   const server = app.listen(config.port, '0.0.0.0', () =>
     logger.info({ event: 'server_started', port: config.port }),
@@ -21,8 +31,9 @@ try {
   server.on('error', () => {
     if (stopping) return;
     stopping = true;
+    clearInterval(worker);
     logger.fatal({ event: 'server_listen_failed' });
-    void database.end().then(
+    void Promise.resolve(queueWork).then(() => database.end()).then(
       () => {
         process.exitCode = 1;
       },
