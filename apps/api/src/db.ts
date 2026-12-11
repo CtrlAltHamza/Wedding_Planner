@@ -2,7 +2,12 @@ import { Pool } from 'pg';
 import type { PoolClient } from 'pg';
 
 export function createDatabase(connectionString: string) {
-  return new Pool({ connectionString, max: 10, connectionTimeoutMillis: 10_000, idleTimeoutMillis: 30_000 });
+  return new Pool({
+    connectionString,
+    max: 10,
+    connectionTimeoutMillis: 10_000,
+    idleTimeoutMillis: 30_000,
+  });
 }
 
 export async function withTransaction<T>(pool: Pool, work: (client: PoolClient) => Promise<T>) {

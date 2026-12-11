@@ -3,7 +3,10 @@ import { runner } from 'node-pg-migrate';
 import pg from 'pg';
 
 const databaseUrl = process.env.MIGRATION_DATABASE_URL;
-if (!databaseUrl) throw new Error('MIGRATION_DATABASE_URL must be configured separately from the app database role');
+if (!databaseUrl)
+  throw new Error(
+    'MIGRATION_DATABASE_URL must be configured separately from the app database role',
+  );
 
 try {
   await runner({
@@ -24,7 +27,10 @@ try {
   }
   console.log('Database migrations applied.');
 } catch (error) {
-  const code = typeof error === 'object' && error !== null && 'code' in error ? String(error.code) : 'unknown';
-  console.error(`Database migration failed (code ${code}). No credentials or row data were logged.`);
+  const code =
+    typeof error === 'object' && error !== null && 'code' in error ? String(error.code) : 'unknown';
+  console.error(
+    `Database migration failed (code ${code}). No credentials or row data were logged.`,
+  );
   process.exitCode = 1;
 }

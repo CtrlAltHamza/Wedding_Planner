@@ -2,8 +2,14 @@ import { fileURLToPath } from 'node:url';
 import { runner } from 'node-pg-migrate';
 
 const databaseUrl = process.env.MIGRATION_DATABASE_URL;
-if (process.env.NODE_ENV !== 'test' || !databaseUrl || !new URL(databaseUrl).pathname.endsWith('_test')) {
-  throw new Error('Migration round trips are restricted to isolated *_test databases with NODE_ENV=test');
+if (
+  process.env.NODE_ENV !== 'test' ||
+  !databaseUrl ||
+  !new URL(databaseUrl).pathname.endsWith('_test')
+) {
+  throw new Error(
+    'Migration round trips are restricted to isolated *_test databases with NODE_ENV=test',
+  );
 }
 const options = {
   databaseUrl,
