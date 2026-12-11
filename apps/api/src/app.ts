@@ -120,8 +120,9 @@ export function createApp({
   if (authService) app.use('/api/auth', authRouter(authService, config));
   if (authService && authorization)
     app.use('/api/weddings', membershipRouter(authService, authorization));
-  app.get('/api/openapi.json',(_req,res)=>res.json(openApiDocument));
-  if(authService && authorization && coreService) app.use('/api',coreRouter(authService,authorization,coreService));
+  app.get('/api/openapi.json', (_req, res) => res.json(openApiDocument));
+  if (authService && authorization && coreService)
+    app.use('/api', coreRouter(authService, authorization, coreService));
   app.use((_req, _res, next) =>
     next(new ApiError(404, 'NOT_FOUND', 'The requested resource was not found')),
   );
