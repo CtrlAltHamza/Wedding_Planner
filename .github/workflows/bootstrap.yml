@@ -47,6 +47,10 @@ jobs:
         run: |
           npm exec -- prettier --version
           npm exec -- prettier --debug-check apps/api/src/errors.ts
+          cp apps/api/src/errors.ts "$RUNNER_TEMP/wedding-errors-before.ts"
+          npm exec -- prettier --write apps/api/src/errors.ts
+          diff -u "$RUNNER_TEMP/wedding-errors-before.ts" apps/api/src/errors.ts || true
+          npm exec -- prettier --check apps/api/src/errors.ts
       - name: Prepare isolated migration and application roles
         env:
           PGHOST: 127.0.0.1
