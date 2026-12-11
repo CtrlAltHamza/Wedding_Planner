@@ -151,7 +151,7 @@ describe.skipIf(!testUrl)('core domain API boundaries',()=>{
    expect((await request(app).post(base()+'/tasks').auth(f.ownerToken,{type:'bearer'}).send({title:'Bad event',eventId:foreign.id})).status).toBe(400);
    expect((await request(app).post(base()+'/tasks').auth(f.ownerToken,{type:'bearer'}).send({title:'Bad assignee',assignedTo:f.outsider})).status).toBe(400);
    const task=await core.create('tasks',f.wedding,f.owner,{title:'Assigned',assignedTo:f.viewer});expect(task.assignedTo).toBe(f.viewer);
-   let r=await request(app).get(base()+'/members?sort=name&direction=asc&search=Synthetic&limit=1').auth(f.viewerToken,{type:'bearer'});
+   const r=await request(app).get(base()+'/members?sort=name&direction=asc&search=Synthetic&limit=1').auth(f.viewerToken,{type:'bearer'});
    expect(r.status).toBe(200);expect(r.body.total).toBe(2);expect(r.body.items).toHaveLength(1);expect(r.text).not.toContain('password');
    expect((await request(app).get(base()+'/members').auth(f.ownerToken,{type:'bearer'})).status).toBe(200);
    expect((await request(app).get(base()+'/members?status=owner').auth(f.ownerToken,{type:'bearer'})).status).toBe(400);
