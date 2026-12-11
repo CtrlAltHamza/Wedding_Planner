@@ -17,9 +17,12 @@ try {
   let queueWork: Promise<unknown> | undefined;
   const worker = setInterval(() => {
     if (queueWork) return;
-    queueWork = authService.processEmailQueueOnce()
+    queueWork = authService
+      .processEmailQueueOnce()
       .catch(() => logger.error({ event: 'verification_queue_failed' }))
-      .finally(() => { queueWork = undefined; });
+      .finally(() => {
+        queueWork = undefined;
+      });
   }, 1000).unref();
   let stopping = false;
   const server = app.listen(config.port, '0.0.0.0', () =>
@@ -33,14 +36,16 @@ try {
     stopping = true;
     clearInterval(worker);
     logger.fatal({ event: 'server_listen_failed' });
-    void Promise.resolve(queueWork).then(() => database.end()).then(
-      () => {
-        process.exitCode = 1;
-      },
-      () => {
-        process.exitCode = 1;
-      },
-    );
+    void Promise.resolve(queueWork)
+      .then(() => database.end())
+      .then(
+        () => {
+          process.exitCode = 1;
+        },
+        () => {
+          process.exitCode = 1;
+        },
+      );
   });
   for (const signal of ['SIGTERM', 'SIGINT'] as const) {
     process.once(signal, () => {

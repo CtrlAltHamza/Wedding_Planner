@@ -32,11 +32,22 @@ const environment = z
         message: 'Production cookies must be secure',
       });
     }
-    if (env.NODE_ENV === 'production' && (env.EMAIL_PROVIDER !== 'smtp' || env.EMAIL_FROM.endsWith('.test'))) {
-      ctx.addIssue({ code: 'custom', path: ['EMAIL_PROVIDER'], message: 'Production requires an SMTP sender' });
+    if (
+      env.NODE_ENV === 'production' &&
+      (env.EMAIL_PROVIDER !== 'smtp' || env.EMAIL_FROM.endsWith('.test'))
+    ) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['EMAIL_PROVIDER'],
+        message: 'Production requires an SMTP sender',
+      });
     }
     if (env.EMAIL_PROVIDER === 'smtp' && (!env.SMTP_HOST || !env.SMTP_USER || !env.SMTP_PASSWORD)) {
-      ctx.addIssue({ code: 'custom', path: ['SMTP_HOST'], message: 'SMTP credentials are required' });
+      ctx.addIssue({
+        code: 'custom',
+        path: ['SMTP_HOST'],
+        message: 'SMTP credentials are required',
+      });
     }
     const origins = env.WEB_ORIGIN.split(',').map((o) => o.trim());
     if (

@@ -20,4 +20,8 @@ CREATE INDEX email_outbox_due ON email_outbox(next_attempt_at) WHERE status IN (
 CREATE TRIGGER touch_updated_at BEFORE UPDATE ON email_outbox FOR EACH ROW EXECUTE FUNCTION touch_updated_at();
 `);
 };
-export const down = (pgm) => { pgm.sql('DROP TABLE email_outbox; ALTER TABLE email_verification_tokens DROP CONSTRAINT verification_user;'); };
+export const down = (pgm) => {
+  pgm.sql(
+    'DROP TABLE email_outbox; ALTER TABLE email_verification_tokens DROP CONSTRAINT verification_user;',
+  );
+};
