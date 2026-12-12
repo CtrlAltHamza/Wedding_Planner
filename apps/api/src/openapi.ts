@@ -2,7 +2,9 @@ import { z } from 'zod';
 import * as schemas from '@wedding-planner/shared';
 
 const inputs = {
-  ReminderCreate:schemas.reminderCreateSchema,ReminderList:schemas.reminderListSchema,NotificationList:schemas.notificationListSchema,
+  ReminderCreate: schemas.reminderCreateSchema,
+  ReminderList: schemas.reminderListSchema,
+  NotificationList: schemas.notificationListSchema,
   ChatRoom: schemas.chatRoomSchema,
   ChatMessage: schemas.chatMessageSchema,
   ChatTyping: schemas.chatTypingSchema,
@@ -329,11 +331,27 @@ paths['/weddings/{weddingId}/events/{eventId}/messages']!.get!.parameters = [
   ).map(([name, schema]) => ({ name, in: 'query', schema })),
 ];
 
-operation('get','/weddings/{weddingId}/events/{eventId}/reminder-preview','Preview the reminder template and eligible consent count (editor or owner)');
-operation('get','/weddings/{weddingId}/reminders','List scheduled reminders');
-operation('post','/weddings/{weddingId}/reminders','Schedule reminder times or offsets before event; mock by default','ReminderCreate',{status:201});
-operation('delete','/weddings/{weddingId}/reminders/{id}','Cancel pending reminder',undefined,{status:204});
-operation('get','/weddings/{weddingId}/reminders/{id}/deliveries','Read per-guest delivery and retry status');
+operation(
+  'get',
+  '/weddings/{weddingId}/events/{eventId}/reminder-preview',
+  'Preview the reminder template and eligible consent count (editor or owner)',
+);
+operation('get', '/weddings/{weddingId}/reminders', 'List scheduled reminders');
+operation(
+  'post',
+  '/weddings/{weddingId}/reminders',
+  'Schedule reminder times or offsets before event; mock by default',
+  'ReminderCreate',
+  { status: 201 },
+);
+operation('delete', '/weddings/{weddingId}/reminders/{id}', 'Cancel pending reminder', undefined, {
+  status: 204,
+});
+operation(
+  'get',
+  '/weddings/{weddingId}/reminders/{id}/deliveries',
+  'Read per-guest delivery and retry status',
+);
 export const openApiDocument = {
   openapi: '3.1.0',
   info: {

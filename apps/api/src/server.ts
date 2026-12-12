@@ -27,7 +27,12 @@ try {
     realtime?.revokeMembership(wedding, user),
   );
   const chat = new ChatService(authorization);
-  const reminders = new ReminderService(database,authorization,config,createNotificationProvider(config));
+  const reminders = new ReminderService(
+    database,
+    authorization,
+    config,
+    createNotificationProvider(config),
+  );
   const app = createApp({
     config,
     database,
@@ -49,12 +54,24 @@ try {
         queueWork = undefined;
       });
   }, 1000).unref();
-  let notificationWork:Promise<unknown>|undefined;
-  const reminderTask=schedule('*/5 * * * * *',async()=>{
-    if(notificationWork)return;
-    notificationWork=(async()=>{for(let i=0;i<20;i++){if(!await reminders.tick())break;}})().catch(()=>logger.error({event:'reminder_worker_failed'})).finally(()=>{notificationWork=undefined;});
-    await notificationWork;
-  },{noOverlap:true});
+  let notificationWork: Promise<unknown> | undefined;
+  const reminderTask = schedule(
+    '*/5 * * * * *',
+    async () => {
+      if (notificationWork) return;
+      notificationWork = (async () => {
+        for (let i = 0; i < 20; i++) {
+          if (!(await reminders.tick())) break;
+        }
+      })()
+        .catch(() => logger.error({ event: 'reminder_worker_failed' }))
+        .finally(() => {
+          notificationWork = undefined;
+        });
+      await notificationWork;
+    },
+    { noOverlap: true },
+  );
   let stopping = false;
   const server = app.listen(config.port, '0.0.0.0', () =>
     logger.info({ event: 'server_started', port: config.port }),
@@ -70,7 +87,7 @@ try {
     void reminderTask.stop();
     realtime?.disconnectAll();
     logger.fatal({ event: 'server_listen_failed' });
-    void Promise.all([queueWork,notificationWork])
+    void Promise.all([queueWork, notificationWork])
       .then(() => database.end())
       .then(
         () => {
@@ -86,12 +103,12 @@ try {
       if (stopping) return;
       stopping = true;
       clearInterval(worker);
-    void reminderTask.stop();
+      void reminderTask.stop();
       realtime?.disconnectAll();
       logger.info({ event: 'server_stopping' });
       const deadline = setTimeout(() => process.exit(1), 10_000).unref();
       server.close(() => {
-        void Promise.all([queueWork,notificationWork])
+        void Promise.all([queueWork, notificationWork])
           .then(() => database.end())
           .then(
             () => {

@@ -15,14 +15,29 @@ const environment = z
     WEB_ORIGIN: z.string().default('http://localhost:5173'),
     COOKIE_SECURE: z.enum(['true', 'false']).default('true'),
     TRUST_PROXY_HOPS: z.coerce.number().int().min(0).max(2).default(0),
-    NOTIFICATION_PROVIDER:z.enum(['mock','meta']).default('mock'),
-    META_ACCESS_TOKEN:z.string().min(20).max(4000).optional(),
-    META_PHONE_NUMBER_ID:z.string().regex(/^[0-9]{5,40}$/).optional(),
-    META_GRAPH_VERSION:z.string().regex(/^v[0-9]{1,3}[.][0-9]{1,2}$/).optional(),
-    META_TEMPLATE_NAME:z.string().regex(/^[a-z0-9_]{1,120}$/).default('event_reminder'),
-    META_TEMPLATE_LANGUAGE:z.string().regex(/^[a-z]{2,3}(?:_[A-Z]{2})?$/).default('en_US'),
-    META_APP_SECRET:z.string().regex(/^[a-fA-F0-9]{32,128}$/).optional(),
-    META_VERIFY_TOKEN:z.string().min(32).max(200).optional(),
+    NOTIFICATION_PROVIDER: z.enum(['mock', 'meta']).default('mock'),
+    META_ACCESS_TOKEN: z.string().min(20).max(4000).optional(),
+    META_PHONE_NUMBER_ID: z
+      .string()
+      .regex(/^[0-9]{5,40}$/)
+      .optional(),
+    META_GRAPH_VERSION: z
+      .string()
+      .regex(/^v[0-9]{1,3}[.][0-9]{1,2}$/)
+      .optional(),
+    META_TEMPLATE_NAME: z
+      .string()
+      .regex(/^[a-z0-9_]{1,120}$/)
+      .default('event_reminder'),
+    META_TEMPLATE_LANGUAGE: z
+      .string()
+      .regex(/^[a-z]{2,3}(?:_[A-Z]{2})?$/)
+      .default('en_US'),
+    META_APP_SECRET: z
+      .string()
+      .regex(/^[a-fA-F0-9]{32,128}$/)
+      .optional(),
+    META_VERIFY_TOKEN: z.string().min(32).max(200).optional(),
     CHAT_MESSAGE_RATE_MAX: z.coerce.number().int().min(1).max(300).default(30),
     AUTH_RATE_LIMIT_MAX: z.coerce.number().int().min(1).max(1000).default(20),
     EMAIL_PROVIDER: z.enum(['mock', 'smtp']).default('mock'),
@@ -58,7 +73,19 @@ const environment = z
         message: 'SMTP credentials are required',
       });
     }
-    if(env.NOTIFICATION_PROVIDER==='meta'&&(!env.META_ACCESS_TOKEN||!env.META_PHONE_NUMBER_ID||!env.META_GRAPH_VERSION||!env.META_APP_SECRET||!env.META_VERIFY_TOKEN))ctx.addIssue({code:'custom',path:['NOTIFICATION_PROVIDER'],message:'Meta credentials, version and webhook secrets are required'});
+    if (
+      env.NOTIFICATION_PROVIDER === 'meta' &&
+      (!env.META_ACCESS_TOKEN ||
+        !env.META_PHONE_NUMBER_ID ||
+        !env.META_GRAPH_VERSION ||
+        !env.META_APP_SECRET ||
+        !env.META_VERIFY_TOKEN)
+    )
+      ctx.addIssue({
+        code: 'custom',
+        path: ['NOTIFICATION_PROVIDER'],
+        message: 'Meta credentials, version and webhook secrets are required',
+      });
     const origins = env.WEB_ORIGIN.split(',').map((o) => o.trim());
     if (
       origins.length > 8 ||
@@ -101,7 +128,14 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env) {
     rateLimitMax: parsed.RATE_LIMIT_MAX,
     authRateLimitMax: parsed.AUTH_RATE_LIMIT_MAX,
     chatMessageRateMax: parsed.CHAT_MESSAGE_RATE_MAX,
-    notificationProvider:parsed.NOTIFICATION_PROVIDER,metaAccessToken:parsed.META_ACCESS_TOKEN,metaPhoneNumberId:parsed.META_PHONE_NUMBER_ID,metaGraphVersion:parsed.META_GRAPH_VERSION,metaTemplateName:parsed.META_TEMPLATE_NAME,metaTemplateLanguage:parsed.META_TEMPLATE_LANGUAGE,metaAppSecret:parsed.META_APP_SECRET,metaVerifyToken:parsed.META_VERIFY_TOKEN,
+    notificationProvider: parsed.NOTIFICATION_PROVIDER,
+    metaAccessToken: parsed.META_ACCESS_TOKEN,
+    metaPhoneNumberId: parsed.META_PHONE_NUMBER_ID,
+    metaGraphVersion: parsed.META_GRAPH_VERSION,
+    metaTemplateName: parsed.META_TEMPLATE_NAME,
+    metaTemplateLanguage: parsed.META_TEMPLATE_LANGUAGE,
+    metaAppSecret: parsed.META_APP_SECRET,
+    metaVerifyToken: parsed.META_VERIFY_TOKEN,
     emailProvider: parsed.EMAIL_PROVIDER,
     emailFrom: parsed.EMAIL_FROM,
     smtpHost: parsed.SMTP_HOST,

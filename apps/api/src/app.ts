@@ -1,4 +1,4 @@
-import { reminderRouter,metaWebhookRouter } from './reminders.js';
+import { reminderRouter, metaWebhookRouter } from './reminders.js';
 import type { ReminderService } from './services/reminders.js';
 import { chatRouter } from './chat.js';
 import type { ChatService } from './services/chat.js';
@@ -128,7 +128,8 @@ export function createApp({
         next(new ApiError(429, 'RATE_LIMITED', 'Too many requests; try again shortly')),
     }),
   );
-  if(reminders && config.metaAppSecret) app.use('/api/webhooks/meta',metaWebhookRouter(reminders));
+  if (reminders && config.metaAppSecret)
+    app.use('/api/webhooks/meta', metaWebhookRouter(reminders));
   app.use(express.json({ limit: '64kb', strict: true }));
   if (authService) app.use('/api/auth', authRouter(authService, config));
   if (authService && authorization)
@@ -137,7 +138,8 @@ export function createApp({
     app.use('/api/weddings', expenseRouter(authService, authorization, expenses));
   if (authService && authorization && chat)
     app.use('/api/weddings', chatRouter(authService, authorization, chat));
-  if(authService && authorization && reminders) app.use('/api/weddings',reminderRouter(authService,authorization,reminders));
+  if (authService && authorization && reminders)
+    app.use('/api/weddings', reminderRouter(authService, authorization, reminders));
   app.get('/api/openapi.json', (_req, res) => res.json(openApiDocument));
   if (authService && authorization && coreService)
     app.use('/api', coreRouter(authService, authorization, coreService));
