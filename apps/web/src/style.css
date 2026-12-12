@@ -2469,25 +2469,121 @@ textarea {
   }
 }
 
-.reminder-generator,.report-generator {padding:1.5rem;margin:1.5rem 0}
-.reminder-generator>h2,.report-generator>h2 {margin-bottom:1.25rem}
-.notice-banner {display:flex;align-items:center;gap:.8rem;background:var(--soft);padding:1rem 1.25rem;border:1px solid var(--line);border-radius:12px;margin:1rem 0}
-.notice-banner p {font-size:.85rem}
-.message-preview {border:1px solid var(--line);border-radius:12px;padding:1.25rem;background:var(--soft)}
-.message-preview>p {margin-bottom:.7rem}
-.radio-row {display:flex;flex-wrap:wrap;gap:1rem;margin:.7rem 0}
-.radio-row label {display:flex;align-items:center;gap:.4rem;font-size:.85rem}
-.radio-row input {width:auto}
-fieldset {min-width:0;border:1px solid var(--line);padding:1rem;border-radius:10px}
-legend {padding:0 .4rem;font-size:.85rem;font-weight:600}
-.reminder-list,.report-list {padding:0 1.25rem}
-.reminder-list>article,.report-list>article {display:flex;align-items:center;gap:1rem;padding:1.25rem 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
-.reminder-list>article>div,.report-list>article>div {flex:1;min-width:180px}
-.reminder-list h3,.report-list h3 {font-size:1.15rem}
-.reminder-list p,.report-list p {font-size:.8rem;color:var(--muted)}
-.reminder-list small,.report-list small {color:var(--muted)}
-.delivery-list article {padding:1rem 0;display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;border-bottom:1px solid var(--line)}
-.delivery-list article>div {min-width:0;flex:1}
-.delivery-list p,.delivery-list small {display:block;font-size:.75rem}
-.provider-reference {overflow-wrap:anywhere}
-@media(max-width:700px){.reminder-generator,.report-generator{padding:1rem}.reminder-list,.report-list{padding:0 1rem}}
+.reminder-generator,
+.report-generator {
+  padding: 1.5rem;
+  margin: 1.5rem 0;
+}
+.reminder-generator > h2,
+.report-generator > h2 {
+  margin-bottom: 1.25rem;
+}
+.notice-banner {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  background: var(--soft);
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  margin: 1rem 0;
+}
+.notice-banner p {
+  font-size: 0.85rem;
+}
+.message-preview {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 1.25rem;
+  background: var(--soft);
+}
+.message-preview > p {
+  margin-bottom: 0.7rem;
+}
+.radio-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin: 0.7rem 0;
+}
+.radio-row label {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.85rem;
+}
+.radio-row input {
+  width: auto;
+}
+fieldset {
+  min-width: 0;
+  border: 1px solid var(--line);
+  padding: 1rem;
+  border-radius: 10px;
+}
+legend {
+  padding: 0 0.4rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.reminder-list,
+.report-list {
+  padding: 0 1.25rem;
+}
+.reminder-list > article,
+.report-list > article {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.25rem 0;
+  border-bottom: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+.reminder-list > article > div,
+.report-list > article > div {
+  flex: 1;
+  min-width: 180px;
+}
+.reminder-list h3,
+.report-list h3 {
+  font-size: 1.15rem;
+}
+.reminder-list p,
+.report-list p {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.reminder-list small,
+.report-list small {
+  color: var(--muted);
+}
+.delivery-list article {
+  padding: 1rem 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  border-bottom: 1px solid var(--line);
+}
+.delivery-list article > div {
+  min-width: 0;
+  flex: 1;
+}
+.delivery-list p,
+.delivery-list small {
+  display: block;
+  font-size: 0.75rem;
+}
+.provider-reference {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 700px) {
+  .reminder-generator,
+  .report-generator {
+    padding: 1rem;
+  }
+  .reminder-list,
+  .report-list {
+    padding: 0 1rem;
+  }
+}
