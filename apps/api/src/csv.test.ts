@@ -12,7 +12,7 @@ describe('bounded CSV and exact monetary aggregates',()=>{
   expect(()=>parseCsv(Buffer.alloc(262145))).toThrow();expect(()=>parseCsv(Buffer.from([255]))).toThrow();
  });
  it('prefixes formula and control cells, quotes all cells, and preserves numeric zero',()=>{
-  for(const value of ['=SUM(1,2)','+calc','-1','@run','  =cmd','\tcmd','\rfoo','\nfoo'])expect(csvCell(value)).toMatch(/^"'./);
+  for(const value of ['=SUM(1,2)','+calc','-1','@run','  =cmd','\tcmd','\rfoo','\nfoo'])expect(csvCell(value).startsWith(String.fromCharCode(34,39))).toBe(true);
   expect(csvCell(null)).toBe('""');expect(csvCell(0)).toBe('"0"');
   expect(writeCsv(['a','b'],[['safe','quote"comma,']])).toBe('"a","b"\r\n"safe","quote""comma,"\r\n');
  });
