@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
-import {applyTheme,preferredTheme} from '../lib/theme';
+import { applyTheme, preferredTheme } from '../lib/theme';
 import { Icon } from './ui';
 export function ThemeToggle() {
-  const [dark,setDark]=useState(()=>preferredTheme()==='dark');
-  useEffect(()=>{applyTheme(dark?'dark':'light');},[dark]);
+  const [dark, setDark] = useState(() => preferredTheme() === 'dark');
+  useEffect(() => {
+    applyTheme(dark ? 'dark' : 'light');
+  }, [dark]);
   return (
     <button
       type="button"

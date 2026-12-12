@@ -169,7 +169,9 @@ export function LoginPage() {
                 Enter a valid email address.
               </p>
             )}
-            <div className="password-group"><label htmlFor="login-password">Password</label><div className="password-field">
+            <div className="password-group">
+              <label htmlFor="login-password">Password</label>
+              <div className="password-field">
                 <input
                   id="login-password"
                   type={show ? 'text' : 'password'}
@@ -277,7 +279,9 @@ export function SignupPage() {
             {form.formState.errors.email && (
               <p className="field-error">Enter a valid email address.</p>
             )}
-            <div className="password-group"><label htmlFor="signup-password">Password</label><div className="password-field">
+            <div className="password-group">
+              <label htmlFor="signup-password">Password</label>
+              <div className="password-field">
                 <input
                   id="signup-password"
                   type={show ? 'text' : 'password'}
@@ -290,7 +294,7 @@ export function SignupPage() {
                   type="button"
                   onClick={() => setShow((v) => !v)}
                   aria-controls="signup-password"
- aria-label={show ? 'Hide password' : 'Show password'}
+                  aria-label={show ? 'Hide password' : 'Show password'}
                 >
                   {show ? 'Hide' : 'Show'}
                 </button>

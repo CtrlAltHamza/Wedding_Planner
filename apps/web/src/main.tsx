@@ -7,7 +7,7 @@ import { ToastProvider } from './components/ToastProvider';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { queryClient } from './lib/query';
 import './style.css';
-import {applyTheme,preferredTheme} from './lib/theme';
+import { applyTheme, preferredTheme } from './lib/theme';
 applyTheme(preferredTheme());
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>

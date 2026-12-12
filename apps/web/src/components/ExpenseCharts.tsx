@@ -12,12 +12,12 @@ import {
   Line,
   Legend,
 } from 'recharts';
-import {useReducedMotion} from 'framer-motion';
+import { useReducedMotion } from 'framer-motion';
 import type { FinanceSummary } from '../lib/types';
 import { money } from '../lib/time';
 const colors = ['#658766', '#bd9e63', '#b77b70', '#7e92a1', '#a58aa4', '#8a9c76', '#a69f93'];
 export function ExpenseCharts({ summary }: { summary: FinanceSummary }) {
-  const reduce=useReducedMotion();
+  const reduce = useReducedMotion();
   const format = (value: unknown) => money(Number(value), summary.currency);
   return (
     <div className="expense-charts">
@@ -31,12 +31,30 @@ export function ExpenseCharts({ summary }: { summary: FinanceSummary }) {
         >
           <ResponsiveContainer width="100%" height={240}>
             <BarChart data={summary.byCategory}>
-              <XAxis dataKey="category" tick={{ fontSize: 10, fill:'var(--muted)' }} />
-              <YAxis tick={{fill:'var(--muted)'}} tickFormatter={(value) => money(Number(value), summary.currency)} width={54} />
+              <XAxis dataKey="category" tick={{ fontSize: 10, fill: 'var(--muted)' }} />
+              <YAxis
+                tick={{ fill: 'var(--muted)' }}
+                tickFormatter={(value) => money(Number(value), summary.currency)}
+                width={54}
+              />
               <Tooltip formatter={format} />
-              <Legend formatter={value=><span style={{color:'var(--ink)'}}>{String(value)}</span>}/>
-              <Bar isAnimationActive={!reduce} dataKey="budgetMinor" name="Budget" fill="#bd9e63" radius={[4, 4, 0, 0]} />
-              <Bar isAnimationActive={!reduce} dataKey="committedMinor" name="Committed" fill="#658766" radius={[4, 4, 0, 0]} />
+              <Legend
+                formatter={(value) => <span style={{ color: 'var(--ink)' }}>{String(value)}</span>}
+              />
+              <Bar
+                isAnimationActive={!reduce}
+                dataKey="budgetMinor"
+                name="Budget"
+                fill="#bd9e63"
+                radius={[4, 4, 0, 0]}
+              />
+              <Bar
+                isAnimationActive={!reduce}
+                dataKey="committedMinor"
+                name="Committed"
+                fill="#658766"
+                radius={[4, 4, 0, 0]}
+              />
             </BarChart>
           </ResponsiveContainer>
         </div>
@@ -69,7 +87,8 @@ export function ExpenseCharts({ summary }: { summary: FinanceSummary }) {
           <div className="chart-canvas" role="img" aria-label="Committed spending by category">
             <ResponsiveContainer width="100%" height={240}>
               <PieChart>
-                <Pie isAnimationActive={!reduce}
+                <Pie
+                  isAnimationActive={!reduce}
                   data={summary.byCategory.filter((row) => row.committedMinor > 0)}
                   dataKey="committedMinor"
                   nameKey="category"
@@ -83,7 +102,11 @@ export function ExpenseCharts({ summary }: { summary: FinanceSummary }) {
                     ))}
                 </Pie>
                 <Tooltip formatter={format} />
-                <Legend formatter={value=><span style={{color:'var(--ink)'}}>{String(value)}</span>}/>
+                <Legend
+                  formatter={(value) => (
+                    <span style={{ color: 'var(--ink)' }}>{String(value)}</span>
+                  )}
+                />
               </PieChart>
             </ResponsiveContainer>
           </div>
@@ -101,21 +124,27 @@ export function ExpenseCharts({ summary }: { summary: FinanceSummary }) {
             <div className="chart-canvas" role="img" aria-label="Daily committed and paid amounts">
               <ResponsiveContainer width="100%" height={240}>
                 <LineChart data={summary.overTime}>
-                  <XAxis dataKey="date" tick={{ fontSize: 10, fill:'var(--muted)' }} />
+                  <XAxis dataKey="date" tick={{ fontSize: 10, fill: 'var(--muted)' }} />
                   <YAxis
                     width={54}
                     tickFormatter={(value) => money(Number(value), summary.currency)}
                   />
                   <Tooltip formatter={format} />
-                  <Legend formatter={value=><span style={{color:'var(--ink)'}}>{String(value)}</span>}/>
-                  <Line isAnimationActive={!reduce}
+                  <Legend
+                    formatter={(value) => (
+                      <span style={{ color: 'var(--ink)' }}>{String(value)}</span>
+                    )}
+                  />
+                  <Line
+                    isAnimationActive={!reduce}
                     type="monotone"
                     dataKey="committedMinor"
                     name="Committed"
                     stroke="#658766"
                     dot={false}
                   />
-                  <Line isAnimationActive={!reduce}
+                  <Line
+                    isAnimationActive={!reduce}
                     type="monotone"
                     dataKey="paidMinor"
                     name="Paid"
