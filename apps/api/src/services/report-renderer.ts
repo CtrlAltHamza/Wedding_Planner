@@ -17,7 +17,7 @@ export async function renderReport(data:ReportData,format:'pdf'|'csv'):Promise<B
  return new Promise<Buffer>((resolve,reject)=>{
   const doc=new PDFDocument({size:'A4',margins:{top:44,bottom:44,left:44,right:44},info:{Title:data.title,Author:'Wedding Planner',Producer:'Wedding Planner'}});
   const chunks:Buffer[]=[];let bytes=0,failed=false;
-  const fail=(error:Error)=>{if(failed)return;failed=true;doc.destroy();reject(error);};
+  const fail=(error:Error)=>{if(failed)return;failed=true;if('destroy' in doc && typeof doc.destroy==='function')doc.destroy();reject(error);};
   doc.on('data',(chunk:Buffer)=>{bytes+=chunk.length;if(bytes>maxBytes){fail(new ApiError(409,'REPORT_LIMIT','Report output exceeds 10 MiB'));return;}chunks.push(chunk);});
   doc.once('error',fail);doc.once('end',()=>{if(!failed)resolve(Buffer.concat(chunks));});
   try {
