@@ -223,7 +223,7 @@ export class ReminderService {
       ).rows[0]!.total;
       const rows = (
         await c.query(
-          'SELECT n.id,n.guest_id,g.name AS guest_name,n.provider,n.template_version,n.provider_message_id,n.status,n.attempt_count,n.error_code,n.updated_at' +
+          'SELECT n.id,n.guest_id,g.name AS guest_name,g.consent_given_at,g.consent_source,n.provider,n.template_version,n.provider_message_id,n.status,n.attempt_count,n.error_code,n.updated_at' +
             where +
             ' ORDER BY n.created_at,n.id LIMIT $4 OFFSET $5',
           [...values, p.limit, p.offset],

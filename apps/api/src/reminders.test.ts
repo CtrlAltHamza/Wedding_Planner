@@ -308,6 +308,8 @@ describe.skipIf(!testUrl)('durable consent-based reminders', () => {
     expect(response.body.total).toBe(1);
     expect(response.text).not.toContain('phone');
     expect(response.body.items[0].providerMessageId).toMatch(/^mock:/);
+    expect(response.body.items[0].consentGivenAt).toEqual(expect.any(String));
+    expect(response.body.items[0].consentSource).toBe('Synthetic written consent');
     expect(await service.tick()).toBe(false);
   });
   it('rechecks consent and assignments at dispatch after fanout, including cancellation', async () => {

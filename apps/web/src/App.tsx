@@ -5,6 +5,8 @@ import { LoginPage, SignupPage, VerifyPage } from './pages/AuthPages';
 import { AppShell } from './components/AppShell';
 import { WeddingLayout } from './components/WeddingLayout';
 import { WeddingsPage } from './pages/WeddingsPage';
+import { RemindersPage } from './pages/RemindersPage';
+import { ReportsPage } from './pages/ReportsPage';
 import { ChatPage } from './pages/ChatPage';
 import { ExpensesPage } from './pages/ExpensesPage';
 import { DashboardPage } from './pages/DashboardPage';
@@ -28,15 +30,6 @@ function Protected() {
     <Navigate to="/login" replace state={{ from: location.pathname + location.hash }} />
   );
 }
-function PendingPage() {
-  return (
-    <section className="surface">
-      <p className="eyebrow">YOUR PLANNING TOOLS</p>
-      <h1>Bringing the details together.</h1>
-      <p className="muted">This planning tool is being connected to its verified API.</p>
-    </section>
-  );
-}
 export function App() {
   return (
     <BrowserRouter>
@@ -58,9 +51,8 @@ export function App() {
               <Route path="settings" element={<SettingsPage />} />
               <Route path="expenses" element={<ExpensesPage />} />
               <Route path="chat" element={<ChatPage />} />
-              {['reminders', 'reports'].map((path) => (
-                <Route path={path} key={path} element={<PendingPage />} />
-              ))}
+              <Route path="reminders" element={<RemindersPage />} />
+              <Route path="reports" element={<ReportsPage />} />
             </Route>
           </Route>
         </Route>

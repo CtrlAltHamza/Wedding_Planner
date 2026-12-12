@@ -17,8 +17,9 @@ Source of requirements: `wedding-planner-plan-and-prompt.md`, with the user-appr
 - **Step 13 verified:** All 113 tests, lint, formatting, typechecks, production builds, dependency audit and full Docker startup passed in run 48990430255. Includes React Router, TanStack Query, Tailwind, account verification/login, memory-only access credentials, serialized browser refresh/logout, protected routes, responsive/dark design tokens, error boundaries, toasts and wedding onboarding. Calendar-date serialization is now timezone-independent. Pinned React 18 compatible router and Zod form bindings are locked.
 - **Step 14 verified:** All 119 tests, lint, formatting, typechecks, builds, dependency audit and full Docker startup passed in run 48993105892. Includes complete-count dashboard, countdown, budget gauge, RSVP chart, upcoming events/tasks, TanStack planning tables with sorting/filtering/pagination/visibility/CSV, timezone/DST-aware forms, event guest lists, membership/invitations and reduced-motion transitions. PKR accounting precision is independent of locale cash-display defaults.
 - **Step 15 verified:** 120 tests, lint, type checks, builds, dependency audit, migration rollback/reapply and full Docker startup passed in run 48994543510. Includes an editable expense grid with arrow keys, inline validation, revision-checked undo, budget/category/timeline charts, payments, private receipt uploads/downloads, category budgets and atomic CSV import/export.
-- **Step 16 in progress:** Event chat UI is being validated.
-- **Steps 17–22 pending:** Reminder/reports UI, accessibility, E2E/load testing, release/deployment, observability and final verification remain.
+- **Step 16 verified:** 121 tests, lint, type checks, builds, audit and full Docker startup passed in run 48995137411. Event conversations include authenticated Socket.IO, typing indicators, connection state, session unread counts, deduplicated retries, escaped text, and cursor-based older history. The live subscription limit is explicitly shown.
+- **Step 17 in progress:** Reminder scheduler and private report screens are being validated.
+- **Steps 18–22 pending:** Accessibility, E2E/load testing, release/deployment, observability and final verification remain.
 
 ## Review and identity
 
