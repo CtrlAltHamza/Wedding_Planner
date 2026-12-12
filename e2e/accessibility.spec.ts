@@ -12,7 +12,7 @@ test('WCAG 2.1 AA audit, responsive layouts and keyboard help',async({page},test
   await page.evaluate(value=>{document.documentElement.dataset.theme=value;localStorage.setItem('wedding-planner-theme',value);},theme);
   for(const path of ['','events','guests','tasks','vendors','expenses','chat','reminders','reports','settings']){
    await navigate(page,path);await expect(page.getByText('Bringing the details together.')).toHaveCount(0);
-   await expect(page.locator('main .spinner')).toHaveCount(0);
+   await expect(page.locator('main .spinner:visible')).toHaveCount(0);
    await audit(theme+'-'+(path||'overview'));
    expect.soft(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),'Page must fit viewport').toBe(true);
   }

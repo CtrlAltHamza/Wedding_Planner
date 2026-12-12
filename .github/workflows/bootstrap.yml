@@ -82,6 +82,11 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Audit desktop and mobile accessibility
         run: npm run test:a11y
+      - name: Expose synthetic visual review evidence
+        if: always()
+        env:
+          E2E_EVIDENCE: 'true'
+        run: node scripts/audit-evidence.mjs
       - name: Preserve browser audit evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
