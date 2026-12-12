@@ -1,11 +1,12 @@
-import { useState } from 'react';
+import { useEffect, useState, Suspense } from 'react';
 import { Link, NavLink, Outlet, useMatch, useNavigate, useLocation } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '../lib/auth';
 import { api, logout, ApiError } from '../lib/api';
 import type { Wedding } from '../lib/types';
 import { useToast } from '../lib/toast';
-import { Button, Icon, Modal } from './ui';
+import { Button, Icon, Modal, Spinner } from './ui';
+import {KeyboardHelp} from './KeyboardHelp';
 import { ThemeToggle } from './ThemeToggle';
 const links = [
   { path: '', icon: 'home', label: 'Overview' },
@@ -36,6 +37,7 @@ export function AppShell() {
   const active = location.pathname.split('/').at(-1),
     page = links.find((item) => item.path === active)?.label ?? 'Overview',
     base = '/app/weddings/' + weddingId;
+  useEffect(()=>{document.title=(weddingId?page:'Celebrations')+' · Wedding Planner';document.getElementById('main-content')?.focus({preventScroll:true});},[location.pathname,weddingId,page]);
   const leave = async () => {
     setLeaving(true);
     try {
@@ -145,10 +147,10 @@ export function AppShell() {
           </div>
         </header>
         <main id="main-content" className="main-content" tabIndex={-1}>
-          <Outlet />
+          <Suspense fallback={<Spinner label="Opening your planning tool…"/>}><Outlet /></Suspense>
         </main>
         <footer className="app-footer">
-          Every celebration starts with a little planning. <Icon name="heart" size={14} />
+          Every celebration starts with a little planning. <Icon name="heart" size={14} /><KeyboardHelp/>
         </footer>
       </div>
       <Modal open={menu} onClose={() => setMenu(false)} title="Your planner">

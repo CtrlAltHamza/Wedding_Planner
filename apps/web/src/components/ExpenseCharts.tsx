@@ -12,10 +12,12 @@ import {
   Line,
   Legend,
 } from 'recharts';
+import {useReducedMotion} from 'framer-motion';
 import type { FinanceSummary } from '../lib/types';
 import { money } from '../lib/time';
 const colors = ['#658766', '#bd9e63', '#b77b70', '#7e92a1', '#a58aa4', '#8a9c76', '#a69f93'];
 export function ExpenseCharts({ summary }: { summary: FinanceSummary }) {
+  const reduce=useReducedMotion();
   const format = (value: unknown) => money(Number(value), summary.currency);
   return (
     <div className="expense-charts">
@@ -33,8 +35,8 @@ export function ExpenseCharts({ summary }: { summary: FinanceSummary }) {
               <YAxis tickFormatter={(value) => money(Number(value), summary.currency)} width={54} />
               <Tooltip formatter={format} />
               <Legend />
-              <Bar dataKey="budgetMinor" name="Budget" fill="#bd9e63" radius={[4, 4, 0, 0]} />
-              <Bar dataKey="committedMinor" name="Committed" fill="#658766" radius={[4, 4, 0, 0]} />
+              <Bar isAnimationActive={!reduce} dataKey="budgetMinor" name="Budget" fill="#bd9e63" radius={[4, 4, 0, 0]} />
+              <Bar isAnimationActive={!reduce} dataKey="committedMinor" name="Committed" fill="#658766" radius={[4, 4, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </div>
@@ -67,7 +69,7 @@ export function ExpenseCharts({ summary }: { summary: FinanceSummary }) {
           <div className="chart-canvas" role="img" aria-label="Committed spending by category">
             <ResponsiveContainer width="100%" height={240}>
               <PieChart>
-                <Pie
+                <Pie isAnimationActive={!reduce}
                   data={summary.byCategory.filter((row) => row.committedMinor > 0)}
                   dataKey="committedMinor"
                   nameKey="category"
@@ -106,14 +108,14 @@ export function ExpenseCharts({ summary }: { summary: FinanceSummary }) {
                   />
                   <Tooltip formatter={format} />
                   <Legend />
-                  <Line
+                  <Line isAnimationActive={!reduce}
                     type="monotone"
                     dataKey="committedMinor"
                     name="Committed"
                     stroke="#658766"
                     dot={false}
                   />
-                  <Line
+                  <Line isAnimationActive={!reduce}
                     type="monotone"
                     dataKey="paidMinor"
                     name="Paid"

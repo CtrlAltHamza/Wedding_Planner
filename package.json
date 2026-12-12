@@ -23,12 +23,14 @@
     "lint": "eslint . --max-warnings=0",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "typecheck": "npm run build --workspace @wedding-planner/shared && npm run typecheck --workspaces --if-present",
+    "typecheck": "npm run build --workspace @wedding-planner/shared && npm run typecheck --workspaces --if-present && tsc -p tsconfig.e2e.json",
     "test": "vitest run --coverage",
     "test:watch": "vitest",
     "check:foundation": "node --test scripts/foundation.test.mjs",
     "check": "npm run check:foundation && npm run lint && npm run format:check && npm run typecheck && npm test && npm run build",
-    "pretest": "npm run build --workspace @wedding-planner/shared && npm run font:prepare --workspace @wedding-planner/api"
+    "pretest": "npm run build --workspace @wedding-planner/shared && npm run font:prepare --workspace @wedding-planner/api",
+    "test:e2e": "playwright test",
+    "test:a11y": "playwright test accessibility"
   },
   "devDependencies": {
     "@eslint/js": "9.39.5",
@@ -42,7 +44,9 @@
     "typescript-eslint": "8.75.0",
     "vitest": "4.1.12",
     "vite": "6.4.6",
-    "@vitest/coverage-v8": "4.1.12"
+    "@vitest/coverage-v8": "4.1.12",
+    "@playwright/test": "1.66.0",
+    "@axe-core/playwright": "4.14.1"
   },
   "overrides": {
     "vite": "$vite"

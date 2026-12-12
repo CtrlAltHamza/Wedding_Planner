@@ -1,17 +1,21 @@
+import {lazy,Suspense} from 'react';
+const AcceptInvitationPage=lazy(()=>import('./pages/SettingsPage').then(module=>({default:module.AcceptInvitationPage})));
+const SettingsPage=lazy(()=>import('./pages/SettingsPage').then(module=>({default:module.SettingsPage})));
+const CollectionPage=lazy(()=>import('./pages/CollectionPage').then(module=>({default:module.CollectionPage})));
+const DashboardPage=lazy(()=>import('./pages/DashboardPage').then(module=>({default:module.DashboardPage})));
+const ExpensesPage=lazy(()=>import('./pages/ExpensesPage').then(module=>({default:module.ExpensesPage})));
+const ChatPage=lazy(()=>import('./pages/ChatPage').then(module=>({default:module.ChatPage})));
+const ReportsPage=lazy(()=>import('./pages/ReportsPage').then(module=>({default:module.ReportsPage})));
+const RemindersPage=lazy(()=>import('./pages/RemindersPage').then(module=>({default:module.RemindersPage})));
+const WeddingsPage=lazy(()=>import('./pages/WeddingsPage').then(module=>({default:module.WeddingsPage})));
+const VerifyPage=lazy(()=>import('./pages/AuthPages').then(module=>({default:module.VerifyPage})));
+const SignupPage=lazy(()=>import('./pages/AuthPages').then(module=>({default:module.SignupPage})));
+const LoginPage=lazy(()=>import('./pages/AuthPages').then(module=>({default:module.LoginPage})));
 import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import { useAuth } from './lib/auth';
 import { Spinner, Button } from './components/ui';
-import { LoginPage, SignupPage, VerifyPage } from './pages/AuthPages';
 import { AppShell } from './components/AppShell';
 import { WeddingLayout } from './components/WeddingLayout';
-import { WeddingsPage } from './pages/WeddingsPage';
-import { RemindersPage } from './pages/RemindersPage';
-import { ReportsPage } from './pages/ReportsPage';
-import { ChatPage } from './pages/ChatPage';
-import { ExpensesPage } from './pages/ExpensesPage';
-import { DashboardPage } from './pages/DashboardPage';
-import { CollectionPage } from './pages/CollectionPage';
-import { SettingsPage, AcceptInvitationPage } from './pages/SettingsPage';
 function Protected() {
   const auth = useAuth(),
     location = useLocation();
@@ -32,7 +36,7 @@ function Protected() {
 }
 export function App() {
   return (
-    <BrowserRouter>
+    <BrowserRouter><Suspense fallback={<Spinner label="Opening your planner…"/>}>
       <Routes>
         <Route path="/" element={<Navigate to="/app" replace />} />
         <Route path="/login" element={<LoginPage />} />
@@ -58,6 +62,6 @@ export function App() {
         </Route>
         <Route path="*" element={<Navigate to="/app" replace />} />
       </Routes>
-    </BrowserRouter>
+    </Suspense></BrowserRouter>
   );
 }
