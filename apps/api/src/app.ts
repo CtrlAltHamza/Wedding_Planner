@@ -1,4 +1,4 @@
-import {trustedFrontendProxy} from './proxy.js';
+import { trustedFrontendProxy } from './proxy.js';
 import { reportRouter } from './reports.js';
 import type { ReportService } from './services/reports.js';
 import { reminderRouter, metaWebhookRouter } from './reminders.js';

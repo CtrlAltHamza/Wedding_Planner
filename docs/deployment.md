@@ -22,19 +22,19 @@ Socket.IO and authenticated binary requests go directly to Render with a short-l
 
 ## Protected GitHub environment
 
-| Name | Kind | Purpose |
-| --- | --- | --- |
-| RENDER_API_KEY | Secret | Deploy permission for the intended Render workspace |
-| VERCEL_TOKEN | Secret | Deploy permission for the intended Vercel project/team |
-| PROXY_SHARED_SECRET | Secret | Same proof configured on the Render API; server runtime only on Vercel |
-| MIGRATION_DATABASE_URL | Secret | External Render URL for wedding_migrator, database wedding |
-| DATABASE_ADMIN_URL | Optional bootstrap secret | External owner URL, only for first role setup; remove after setup |
-| APP_DATABASE_PASSWORD | Optional bootstrap secret | Separate 64-hex app password |
-| MIGRATION_DATABASE_PASSWORD | Optional bootstrap secret | Separate 64-hex migration password |
-| RENDER_SERVICE_ID | Variable | srv- identifier |
-| RENDER_API_ORIGIN | Variable | HTTPS onrender.com origin |
-| VERCEL_PROJECT_ID | Variable | prj_ identifier |
-| VERCEL_TEAM_ID | Optional variable | team_ identifier |
+| Name                        | Kind                      | Purpose                                                                |
+| --------------------------- | ------------------------- | ---------------------------------------------------------------------- |
+| RENDER_API_KEY              | Secret                    | Deploy permission for the intended Render workspace                    |
+| VERCEL_TOKEN                | Secret                    | Deploy permission for the intended Vercel project/team                 |
+| PROXY_SHARED_SECRET         | Secret                    | Same proof configured on the Render API; server runtime only on Vercel |
+| MIGRATION_DATABASE_URL      | Secret                    | External Render URL for wedding_migrator, database wedding             |
+| DATABASE_ADMIN_URL          | Optional bootstrap secret | External owner URL, only for first role setup; remove after setup      |
+| APP_DATABASE_PASSWORD       | Optional bootstrap secret | Separate 64-hex app password                                           |
+| MIGRATION_DATABASE_PASSWORD | Optional bootstrap secret | Separate 64-hex migration password                                     |
+| RENDER_SERVICE_ID           | Variable                  | srv- identifier                                                        |
+| RENDER_API_ORIGIN           | Variable                  | HTTPS onrender.com origin                                              |
+| VERCEL_PROJECT_ID           | Variable                  | prj_ identifier                                                        |
+| VERCEL_TEAM_ID              | Optional variable         | team_ identifier                                                       |
 
 The bootstrap script uses bound passwords, creates restricted login roles with a non-superuser database owner, and refuses to change existing role passwords or accept unexpected elevated roles. The migration wrapper enforces TLS hostname verification and the migration identity. Additive migrations run before deploying the API, so changes must remain compatible with the previous runtime until the rollout completes.
 

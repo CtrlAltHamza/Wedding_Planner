@@ -1,4 +1,4 @@
-import {configuredBackendOrigin} from './endpoints';
+import { configuredBackendOrigin } from './endpoints';
 export interface User {
   id: string;
   displayName: string;
@@ -147,17 +147,25 @@ export async function publicApi<T>(path: string, input: unknown): Promise<T> {
   if (!response.ok) throw await failure(response);
   return response.json() as Promise<T>;
 }
-async function request(path: string, init: RequestInit = {}, retried = false, binary = false): Promise<Response> {
+async function request(
+  path: string,
+  init: RequestInit = {},
+  retried = false,
+  binary = false,
+): Promise<Response> {
   endpoint(path);
   if (!accessToken) await refreshSession();
   const headers = new Headers(init.headers);
   if (accessToken) headers.set('Authorization', 'Bearer ' + accessToken);
-  const response = await fetch(binary && configuredBackendOrigin ? configuredBackendOrigin + endpoint(path) : endpoint(path), {
-    ...init,
-    headers,
-    credentials: binary && configuredBackendOrigin ? 'omit' : 'include',
-    redirect: 'error',
-  });
+  const response = await fetch(
+    binary && configuredBackendOrigin ? configuredBackendOrigin + endpoint(path) : endpoint(path),
+    {
+      ...init,
+      headers,
+      credentials: binary && configuredBackendOrigin ? 'omit' : 'include',
+      redirect: 'error',
+    },
+  );
   if (response.status === 401 && !retried) {
     await refreshSession();
     return request(path, init, true, binary);
@@ -184,11 +192,15 @@ export async function download(path: string) {
   return (await request(path, {}, false, true)).blob();
 }
 export async function upload<T>(path: string, data: Blob, type: string, filename?: string) {
-  return api<T>(path, {
-    method: 'POST',
-    headers: { 'Content-Type': type, ...(filename ? { 'X-Filename': filename } : {}) },
-    body: data,
-  }, true);
+  return api<T>(
+    path,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': type, ...(filename ? { 'X-Filename': filename } : {}) },
+      body: data,
+    },
+    true,
+  );
 }
 export async function socketToken() {
   if (!accessToken) await refreshSession();
