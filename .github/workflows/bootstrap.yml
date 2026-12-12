@@ -32,9 +32,9 @@ jobs:
           --health-interval 5s --health-timeout 3s --health-retries 20
     env:
       NODE_ENV: test
-      DATABASE_URL: postgres://wedding_app:ci-app-password@127.0.0.1:5433/wedding_test
-      TEST_DATABASE_URL: postgres://wedding_app:ci-app-password@127.0.0.1:5433/wedding_test
-      MIGRATION_DATABASE_URL: postgres://wedding_migrator:ci-migration-password@127.0.0.1:5433/wedding_test
+      DATABASE_URL: ***127.0.0.1:5433/wedding_test
+      TEST_DATABASE_URL: ***127.0.0.1:5433/wedding_test
+      MIGRATION_DATABASE_URL: ***127.0.0.1:5433/wedding_test
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
@@ -83,7 +83,7 @@ jobs:
       - name: Verify complete browser journeys and accessibility
         run: npm run test:e2e
       - name: Run bounded synthetic load
-        run: docker run --rm --network host --cap-drop ALL --read-only --tmpfs /tmp -v "$PWD/load:/scripts:ro" grafana/k6:2.4.0 run /scripts/smoke.js | tee load-results.txt
+        run: docker run --rm --network host --cap-drop ALL --read-only --tmpfs /tmp -v "$PWD/load:/scripts:ro" grafana/k6:2.4.0@sha256:d41bb79cd8de5a7ad619b53570e3712633e8bff0937010a5c6c57a4747e7a276 run /scripts/smoke.js | tee load-results.txt
       - name: Expose synthetic visual review evidence
         if: always()
         env:
