@@ -14,10 +14,12 @@ if (process.env.CI && process.env.E2E_EVIDENCE === 'true') {
     paths.find(
       (path) => path.includes('mobile-chromium') && /(light-expenses|expenses)\.png$/.test(path),
     ),
-  ].filter(Boolean).map(path=>'test-results/'+path);
+  ]
+    .filter(Boolean)
+    .map((path) => 'test-results/' + path);
   selected.push('audit-review/report-layout.png');
   for (const path of selected) {
-    const data = await readFile(path).catch(()=>undefined);
+    const data = await readFile(path).catch(() => undefined);
     if (!data || data.length > 1500000) continue;
     console.log('AUDIT_IMAGE_BEGIN ' + path.replace(/[^a-zA-Z0-9._/-]/g, '_'));
     const encoded = data.toString('base64');

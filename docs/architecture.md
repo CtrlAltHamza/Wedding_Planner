@@ -8,15 +8,15 @@ The production frontend runs on Vercel and the backend and PostgreSQL run on Ren
 
 The browser uses React Router, TanStack Query, React Hook Form and shared schemas. Session epochs, Web Locks and BroadcastChannel coordinate refresh/logout across tabs. Only the theme preference persists in localStorage. Every server request and socket operation checks current authentication and wedding membership; UI visibility is not an authorization boundary.
 
- ```mermaid
+```mermaid
 flowchart TD
-  Browser["Browser SPA"] -->|"JSON and authentication"| Frontend["Vercel"]
-  Frontend -->|"Verified proxy headers"| API["Render API and Socket.IO"]
-  Browser -->|"Bearer chat and files"| API
-  API --> Database["Render PostgreSQL"]
-  API --> Workers["Leased workers"]
-  Workers --> Database
-  Workers --> Providers["SMTP and Meta"]
+ Browser["Browser SPA"] -->|"JSON and authentication"| Frontend["Vercel"]
+ Frontend -->|"Verified proxy headers"| API["Render API and Socket.IO"]
+ Browser -->|"Bearer chat and files"| API
+ API --> Database["Render PostgreSQL"]
+ API --> Workers["Leased workers"]
+ Workers --> Database
+ Workers --> Providers["SMTP and Meta"]
 ```
 
 ## Database and authorization

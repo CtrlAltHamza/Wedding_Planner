@@ -48,15 +48,15 @@ Money inputs use integer minor units, bounded by the PostgreSQL integer range. T
 
 All paths below are relative to /api/weddings/{weddingId}. Send a Bearer access token and use the wedding's current role.
 
-| Area | Routes and behavior | Details |
-| --- | --- | --- |
-| Expenses | /expenses CRUD, /financial-summary, /budgets, /budgets/{category} (PUT /budgets sets a batch) | [Integer amounts, revisions and budgets](expenses.md) |
-| Payments and receipts | /expenses/{id}/payments and /expenses/{id}/receipts | Private binary transfers; receipt upload limit 5 MiB |
-| Finance CSV | /expenses/import.csv and /expenses/export.csv | Atomic import; formula-safe exports |
-| Chat history | /events/{eventId}/messages | Stable cursor pagination; [Socket.IO contract](chat.md) |
-| Reminders | /events/{eventId}/reminder-preview, /reminders, /reminders/{id}/deliveries | [Scheduling, consent, providers and webhooks](reminders.md) |
-| Reports | POST/GET /reports, GET /reports/{id}, GET /reports/{id}/download | [Queued PDF/CSV and signed authenticated downloads](reports.md) |
-| Presentation flags | GET /flags, PUT /flags/expense_charts | Any member reads; owner sets exactly {enabled:boolean} |
+| Area                  | Routes and behavior                                                                           | Details                                                         |
+| --------------------- | --------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| Expenses              | /expenses CRUD, /financial-summary, /budgets, /budgets/{category} (PUT /budgets sets a batch) | [Integer amounts, revisions and budgets](expenses.md)           |
+| Payments and receipts | /expenses/{id}/payments and /expenses/{id}/receipts                                           | Private binary transfers; receipt upload limit 5 MiB            |
+| Finance CSV           | /expenses/import.csv and /expenses/export.csv                                                 | Atomic import; formula-safe exports                             |
+| Chat history          | /events/{eventId}/messages                                                                    | Stable cursor pagination; [Socket.IO contract](chat.md)         |
+| Reminders             | /events/{eventId}/reminder-preview, /reminders, /reminders/{id}/deliveries                    | [Scheduling, consent, providers and webhooks](reminders.md)     |
+| Reports               | POST/GET /reports, GET /reports/{id}, GET /reports/{id}/download                              | [Queued PDF/CSV and signed authenticated downloads](reports.md) |
+| Presentation flags    | GET /flags, PUT /flags/expense_charts                                                         | Any member reads; owner sets exactly {enabled:boolean}          |
 
 Example expense input: eventId, description, category and amountMinor: 100025 represent PKR 1,000.25 when the wedding currency is PKR. Supply expectedRevision on an inline update to reject stale changes with 409. Floating money values are invalid.
 

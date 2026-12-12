@@ -38,14 +38,14 @@ The initial production topology is one API replica. Horizontal scaling requires 
 
 ## Project layout
 
-| Path | Purpose |
-| --- | --- |
-| apps/web | React 18, Vite, Router, Query, Table, forms and charts |
-| apps/api | Express, Socket.IO, security, services, workers and PostgreSQL migrations |
-| packages/shared | Strict Zod schemas and shared contracts |
-| infra | Docker Compose, Nginx and monitoring configuration |
+| Path              | Purpose                                                                    |
+| ----------------- | -------------------------------------------------------------------------- |
+| apps/web          | React 18, Vite, Router, Query, Table, forms and charts                     |
+| apps/api          | Express, Socket.IO, security, services, workers and PostgreSQL migrations  |
+| packages/shared   | Strict Zod schemas and shared contracts                                    |
+| infra             | Docker Compose, Nginx and monitoring configuration                         |
 | .github/workflows | CI, security, browser/load tests, images, release and protected deployment |
-| docs | Architecture, API, security, runbooks, decisions and verification evidence |
+| docs              | Architecture, API, security, runbooks, decisions and verification evidence |
 
 ## Verify and deploy
 

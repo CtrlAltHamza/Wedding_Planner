@@ -48,13 +48,18 @@ describe.skipIf(!testUrl)('PostgreSQL integrity and runtime privileges', () => {
     });
   }
 
-  it('bounds statements and recovers a pooled connection after a canceled query',async()=>{
+  it('bounds statements and recovers a pooled connection after a canceled query', async () => {
     expect((await db.query('SHOW statement_timeout')).rows[0].statement_timeout).toBe('15s');
-    expect((await db.query('SHOW idle_in_transaction_session_timeout')).rows[0].idle_in_transaction_session_timeout).toBe('30s');
-    await expect(withTransaction(db,async client=>{
-      await client.query("SET LOCAL statement_timeout='100ms'");
-      await client.query('SELECT pg_sleep(1)');
-    })).rejects.toMatchObject({code:'57014'});
+    expect(
+      (await db.query('SHOW idle_in_transaction_session_timeout')).rows[0]
+        .idle_in_transaction_session_timeout,
+    ).toBe('30s');
+    await expect(
+      withTransaction(db, async (client) => {
+        await client.query("SET LOCAL statement_timeout='100ms'");
+        await client.query('SELECT pg_sleep(1)');
+      }),
+    ).rejects.toMatchObject({ code: '57014' });
     expect((await db.query('SELECT 1 AS healthy')).rows[0].healthy).toBe(1);
   });
 

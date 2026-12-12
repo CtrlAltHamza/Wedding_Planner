@@ -18,18 +18,18 @@ Check direct /healthz and /readyz, then frontend authentication and cross-origin
 
 ## Diagnose incidents
 
-| Symptom | First checks |
-| --- | --- |
-| API fails startup | Required environment, SMTP production settings, correct image/runtime; inspect only sanitized codes |
-| Liveness passes, readiness fails | Database availability, connection limits, app role, migrations, network/TLS |
-| Frontend API returns 503 | Matching proxy secret, middleware configuration and exact Render origin |
-| Login/refresh fails after hosting change | HTTPS frontend origin, first-party /api proxy, cookie scope, CSRF header and WEB_ORIGIN |
-| Chat will not connect | Public Render HTTPS/WSS origin, exact CORS origin, memory token, live role and session expiry |
-| File upload/download fails | Direct API origin, Bearer token, CORS, allowed media type/magic and 5 MiB receipt limit |
-| Reminders remain pending | Future schedule versus overdue age, worker activity, creator role, event time, guest assignment/RSVP/consent and provider |
-| Dead-lettered send | Fixed error code and configured template/credentials; verify provider acceptance before retrying |
-| Report fails | Current requester access, event scope, 2000-row/10 MiB limits, font asset and encryption secret |
-| Metrics cannot scrape | Direct API hostname, separate Bearer token, credentials file, HTTPS and collector network |
+| Symptom                                  | First checks                                                                                                              |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| API fails startup                        | Required environment, SMTP production settings, correct image/runtime; inspect only sanitized codes                       |
+| Liveness passes, readiness fails         | Database availability, connection limits, app role, migrations, network/TLS                                               |
+| Frontend API returns 503                 | Matching proxy secret, middleware configuration and exact Render origin                                                   |
+| Login/refresh fails after hosting change | HTTPS frontend origin, first-party /api proxy, cookie scope, CSRF header and WEB_ORIGIN                                   |
+| Chat will not connect                    | Public Render HTTPS/WSS origin, exact CORS origin, memory token, live role and session expiry                             |
+| File upload/download fails               | Direct API origin, Bearer token, CORS, allowed media type/magic and 5 MiB receipt limit                                   |
+| Reminders remain pending                 | Future schedule versus overdue age, worker activity, creator role, event time, guest assignment/RSVP/consent and provider |
+| Dead-lettered send                       | Fixed error code and configured template/credentials; verify provider acceptance before retrying                          |
+| Report fails                             | Current requester access, event scope, 2000-row/10 MiB limits, font asset and encryption secret                           |
+| Metrics cannot scrape                    | Direct API hostname, separate Bearer token, credentials file, HTTPS and collector network                                 |
 
 Use request IDs to correlate safe logs. Do not paste personal records, message bodies, signed links or provider responses into tickets. Refer to [monitoring](monitoring.md) for metrics and alert rules. Dead-letter gauges retain terminal records until an operator resolves or acknowledges the incident; a new successful send does not erase the old outcome. Confirm contact-point delivery; an unconnected alert rule cannot page an operator.
 
