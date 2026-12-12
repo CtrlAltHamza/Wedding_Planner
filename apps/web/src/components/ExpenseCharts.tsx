@@ -32,9 +32,9 @@ export function ExpenseCharts({ summary }: { summary: FinanceSummary }) {
           <ResponsiveContainer width="100%" height={240}>
             <BarChart data={summary.byCategory}>
               <XAxis dataKey="category" tick={{ fontSize: 10, fill: 'var(--muted)' }} />
-              <YAxis
+              <YAxis allowDecimals={false}
                 tick={{ fill: 'var(--muted)' }}
-                tickFormatter={(value) => money(Number(value), summary.currency)}
+                tickFormatter={(value) => money(Math.round(Number(value)), summary.currency)}
                 width={54}
               />
               <Tooltip formatter={format} />
@@ -125,9 +125,9 @@ export function ExpenseCharts({ summary }: { summary: FinanceSummary }) {
               <ResponsiveContainer width="100%" height={240}>
                 <LineChart data={summary.overTime}>
                   <XAxis dataKey="date" tick={{ fontSize: 10, fill: 'var(--muted)' }} />
-                  <YAxis
+                  <YAxis allowDecimals={false}
                     width={54}
-                    tickFormatter={(value) => money(Number(value), summary.currency)}
+                    tickFormatter={(value) => money(Math.round(Number(value)), summary.currency)}
                   />
                   <Tooltip formatter={format} />
                   <Legend

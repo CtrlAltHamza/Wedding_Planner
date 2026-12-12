@@ -5,8 +5,9 @@ const references = [
   'node:24.24.0-alpine3.25',
   'nginx/nginx-unprivileged:1.30.9-alpine-slim',
   'postgres:16.16-alpine3.25',
+  'grafana/k6:2.4.0',
 ];
-const paths = ['apps/api/Dockerfile', 'apps/web/Dockerfile', 'infra/docker-compose.yml'];
+const paths = ['apps/api/Dockerfile', 'apps/web/Dockerfile', 'infra/docker-compose.yml', '.github/workflows/e2e.yml', '.github/workflows/bootstrap.yml'];
 
 for (const reference of references) {
   let digest;

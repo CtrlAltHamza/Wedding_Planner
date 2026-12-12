@@ -327,7 +327,7 @@ export function ExpensesPage() {
                 setPage(0);
               }}
             >
-              <option value="">All {String(label).toLowerCase()}</option>
+              <option value="">{label==='Category'?'All categories':'All payment statuses'}</option>
               {(options as string[]).map((option) => (
                 <option key={option}>{option}</option>
               ))}

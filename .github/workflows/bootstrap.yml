@@ -40,7 +40,7 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version-file: .nvmrc
-      - run: npm install --no-fund
+      - run: npm ci --no-fund
       - run: node scripts/pin-images.mjs
       - run: npm run format
       - name: Stabilize generated formatting
@@ -80,8 +80,10 @@ jobs:
           docker compose --env-file .env -f infra/docker-compose.yml exec -T api node --input-type=module -e "import argon2 from 'argon2'; import {randomUUID} from 'node:crypto'; const sample=randomUUID(); const hash=await argon2.hash(sample); if(!await argon2.verify(hash,sample)) process.exit(1)"
       - name: Install Chromium for accessibility checks
         run: npx playwright install --with-deps chromium
-      - name: Audit desktop and mobile accessibility
-        run: npm run test:a11y
+      - name: Verify complete browser journeys and accessibility
+        run: npm run test:e2e
+      - name: Run bounded synthetic load
+        run: docker run --rm --network host --cap-drop ALL --read-only --tmpfs /tmp -v "$PWD/load:/scripts:ro" grafana/k6:2.4.0 run /scripts/smoke.js | tee load-results.txt
       - name: Expose synthetic visual review evidence
         if: always()
         env:
@@ -95,6 +97,7 @@ jobs:
           path: |
             playwright-report/
             test-results/
+            load-results.txt
           retention-days: 7
       - name: Commit verified bootstrap output
         run: |

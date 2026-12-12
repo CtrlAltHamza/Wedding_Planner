@@ -19,8 +19,9 @@ Source of requirements: `wedding-planner-plan-and-prompt.md`, with the user-appr
 - **Step 15 verified:** 120 tests, lint, type checks, builds, dependency audit, migration rollback/reapply and full Docker startup passed in run 48994543510. Includes an editable expense grid with arrow keys, inline validation, revision-checked undo, budget/category/timeline charts, payments, private receipt uploads/downloads, category budgets and atomic CSV import/export.
 - **Step 16 verified:** 121 tests, lint, type checks, builds, audit and full Docker startup passed in run 48995137411. Event conversations include authenticated Socket.IO, typing indicators, connection state, session unread counts, deduplicated retries, escaped text, and cursor-based older history. The live subscription limit is explicitly shown.
 - **Step 17 verified:** 121 tests, lint, type checks, builds, audit and Docker startup passed in run 48995468500. The UI supports reminder offsets/custom local times and DST selection, preview/eligibility, clear mock mode, consent and delivery tracking/cancellation, and private PDF/CSV report job creation/status/download.
-- **Step 18 in progress:** Automated axe audits, responsive screenshots, keyboard shortcuts, route focus and lazy page loading are being verified.
-- **Steps 19–22 pending:** E2E/load testing, release/deployment, observability and final verification remain.
+- **Step 18 verified:** 121 tests plus both desktop/mobile browser audits passed in run 49019162551. Axe found no WCAG 2.1 AA violations on login and all ten planning screens in both themes. Includes keyboard help/navigation, route focus, pre-render theme initialization, reduced motion and lazy page bundles. Desktop/mobile screenshots were reviewed; automated checks do not replace assistive-technology review.
+- **Step 19 in progress:** Full browser journeys and bounded synthetic load are being validated, including a one-paisa chart regression.
+- **Steps 20–22 pending:** Vercel frontend/Render backend deployment, observability and final verification remain.
 
 ## Review and identity
 

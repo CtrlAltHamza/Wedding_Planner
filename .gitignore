@@ -19,3 +19,7 @@ tmp/
 
 # Reproducible report font, fetched and verified during build.
 apps/api/assets/fonts/*.ttf
+
+/load-results.txt
+/audit-review/
+/step*-draft*.json
