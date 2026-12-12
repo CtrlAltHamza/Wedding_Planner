@@ -16,6 +16,7 @@ test('WCAG 2.1 AA audit, responsive layouts and keyboard help',async({page},test
    await expect(page.locator('html')).toHaveAttribute('data-theme',theme);
    await expect(page.locator('body')).toHaveCSS('color',theme==='dark'?'rgb(241, 242, 233)':'rgb(37, 59, 48)');await expect(page.getByText('Bringing the details together.')).toHaveCount(0);
    await expect(page.locator('main .spinner:visible')).toHaveCount(0);
+   if(path==='settings'){await expect(page.locator('.member-info > strong')).toBeVisible();await expect(page.locator('.member-info > strong')).toHaveCSS('color',theme==='dark'?'rgb(241, 242, 233)':'rgb(37, 59, 48)');}
    await audit(theme+'-'+(path||'overview'));
    expect.soft(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),'Page must fit viewport').toBe(true);
   }

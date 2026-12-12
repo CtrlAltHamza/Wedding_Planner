@@ -1875,6 +1875,7 @@ textarea {
   min-width: 0;
 }
 .member-info strong {
+  color: var(--ink);
   font-size: 0.75rem;
   font-weight: 550;
   display: block;
