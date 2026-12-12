@@ -4,25 +4,30 @@ import {useMutation,useQuery} from '@tanstack/react-query';
 import {motion,useReducedMotion} from 'framer-motion';
 import {ResponsiveContainer,BarChart,Bar,XAxis,YAxis,Tooltip,Cell} from 'recharts';
 import {api,json,ApiError} from '../lib/api';
-import type {DashboardData,FinanceSummary,WeddingOutlet} from '../lib/types';
+import type {DashboardData,FinanceSummary,WeddingOutlet,Wedding} from '../lib/types';
 import {calendarDay,countdown,eventTime,money} from '../lib/time';
 import {queryClient} from '../lib/query';
 import {useToast} from '../lib/toast';
-import {Button,ErrorPanel,Icon,Spinner} from '../components/ui';
+import {ErrorPanel,Icon,Spinner} from '../components/ui';
 const labels:Record<string,string>={accepted:'Accepted',tentative:'Tentative',pending:'Awaiting reply',declined:'Declined'};
 const colors:Record<string,string>={accepted:'#658766',tentative:'#bd9e63',pending:'#9eaca0',declined:'#b77b70'};
-export function DashboardPage(){
- const {wedding}=useOutletContext<WeddingOutlet>(),toast=useToast(),reduce=useReducedMotion(),[now,setNow]=useState(Date.now()),base='/app/weddings/'+wedding.id,edit=wedding.role!=='viewer';
+function CountdownBanner({wedding}:{wedding:Wedding}){
+ const [now,setNow]=useState(Date.now()),reduce=useReducedMotion();
  useEffect(()=>{const timer=setInterval(()=>setNow(Date.now()),1000);return()=>clearInterval(timer);},[]);
+ const remaining=countdown(wedding.weddingDate,wedding.timezone,now);
+ return <motion.section className="countdown-banner" initial={reduce?false:{opacity:0}} animate={{opacity:1}}><div><p className="eyebrow">{remaining.finished?'THE CELEBRATION IS HERE':'COUNTING DOWN TO YOUR DAY'}</p><h2>{remaining.finished?'Here’s to your':'A little closer to'}<br/><em>{remaining.finished?'beautiful beginning.':'forever, every day.'}</em></h2><p><Icon name="calendar" size={15}/>{calendarDay(wedding.weddingDate)}<span>· {wedding.timezone}</span></p></div><div className="countdown-clock" aria-label={remaining.finished?'Your wedding day has arrived':remaining.days+' days, '+remaining.hours+' hours and '+remaining.minutes+' minutes until your wedding'}>{[['days',remaining.days],['hours',remaining.hours],['minutes',remaining.minutes],['seconds',remaining.seconds]].map(([unit,value])=><div key={unit}><strong aria-hidden="true">{String(value).padStart(2,'0')}</strong><span>{unit}</span></div>)}</div></motion.section>;
+}
+export function DashboardPage(){
+ const {wedding}=useOutletContext<WeddingOutlet>(),toast=useToast(),reduce=useReducedMotion(),base='/app/weddings/'+wedding.id,edit=wedding.role!=='viewer';
  const dashboard=useQuery({queryKey:['dashboard',wedding.id],queryFn:({signal})=>api<DashboardData>('/api/weddings/'+wedding.id+'/dashboard',{signal})});
  const finance=useQuery({queryKey:['finance',wedding.id],queryFn:({signal})=>api<FinanceSummary>('/api/weddings/'+wedding.id+'/financial-summary',{signal})});
  const complete=useMutation({mutationFn:({id,checked}:{id:string;checked:boolean})=>json('/api/weddings/'+wedding.id+'/tasks/'+id,'PATCH',{status:checked?'done':'todo'}),onSuccess:()=>{void queryClient.invalidateQueries({queryKey:['dashboard',wedding.id]});void queryClient.invalidateQueries({queryKey:['tasks',wedding.id]});},onError:error=>toast(error instanceof ApiError?error.message:'The task could not be updated.','error')});
- const remaining=countdown(wedding.weddingDate,wedding.timezone,now),d=dashboard.data,f=finance.data,raw=f&&f.budgetMinor?Math.round(f.committedMinor/f.budgetMinor*100):0,percentage=Math.max(0,Math.min(100,raw));
+ const d=dashboard.data,f=finance.data,raw=f&&f.budgetMinor?Math.round(f.committedMinor/f.budgetMinor*100):0,percentage=Math.max(0,Math.min(100,raw));
  const rsvp=['accepted','tentative','pending','declined'].map(status=>({status,label:labels[status],value:d?.guests.byStatus.find(row=>row.status===status)?.guests??0}));
  if(dashboard.isPending)return <Spinner label="Gathering the little details…"/>;
  if(dashboard.isError)return <ErrorPanel message="Your dashboard could not be loaded." retry={()=>void dashboard.refetch()}/>;
  return <><div className="page-heading"><div><p className="eyebrow">YOUR BEAUTIFUL BEGINNING</p><h1>{wedding.name}</h1><p className="muted">Every little detail. One lovely celebration.</p></div>{edit&&<Link to={base+'/events?create=1'} className="button button-primary"><Icon name="plus"/>Add an event</Link>}</div>
- <motion.section className="countdown-banner" initial={reduce?false:{opacity:0}} animate={{opacity:1}}><div><p className="eyebrow">{remaining.finished?'THE CELEBRATION IS HERE':'COUNTING DOWN TO YOUR DAY'}</p><h2>{remaining.finished?'Here’s to your':'A little closer to'}<br/><em>{remaining.finished?'beautiful beginning.':'forever, every day.'}</em></h2><p><Icon name="calendar" size={15}/>{calendarDay(wedding.weddingDate)}<span>· {wedding.timezone}</span></p></div><div className="countdown-clock" aria-label={remaining.finished?'Your wedding day has arrived':remaining.days+' days, '+remaining.hours+' hours and '+remaining.minutes+' minutes until your wedding'}>{[['days',remaining.days],['hours',remaining.hours],['minutes',remaining.minutes],['seconds',remaining.seconds]].map(([unit,value])=><div key={unit}><strong aria-hidden="true">{String(value).padStart(2,'0')}</strong><span>{unit}</span></div>)}</div></motion.section>
+ <CountdownBanner wedding={wedding}/>
  <div className="metric-grid">{[
   {icon:'calendar',label:'Celebrations',value:d?.events.total??0,note:'moments to look forward to',path:'/events'},
   {icon:'users',label:'People invited',value:d?.guests.people??0,note:(d?.guests.total??0)+' guest records, including parties',path:'/guests'},
