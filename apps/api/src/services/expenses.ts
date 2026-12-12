@@ -160,10 +160,15 @@ export class ExpenseService {
     requestId: string | null = null,
   ) {
     uuidSchema.parse(id);
-    const {expectedRevision,...d} = expensePatchSchema.parse(input);
+    const { expectedRevision, ...d } = expensePatchSchema.parse(input);
     return this.access.withRole(weddingId, actorId, 'editor', async (c) => {
-      const current=await this.row(c,weddingId,id);
-      if(expectedRevision!==undefined&&current.revision!==expectedRevision)throw new ApiError(409,'EDIT_CONFLICT','This expense changed since you loaded it. Refresh and try again.');
+      const current = await this.row(c, weddingId, id);
+      if (expectedRevision !== undefined && current.revision !== expectedRevision)
+        throw new ApiError(
+          409,
+          'EDIT_CONFLICT',
+          'This expense changed since you loaded it. Refresh and try again.',
+        );
       const fields = {
         eventId: 'event_id',
         vendorId: 'vendor_id',
@@ -289,15 +294,26 @@ export class ExpenseService {
       return this.dto(row);
     });
   }
-  async setBudgets(weddingId:string,actorId:string,input:unknown,requestId:string|null=null){
-    const d=budgetBatchSchema.parse(input);
-    return this.access.withRole(weddingId,actorId,'editor',async c=>{
-      const items=[];
-      for(const entry of d.items){
-        const row=(await c.query('INSERT INTO budgets(wedding_id,category,amount_minor) VALUES($1,$2,$3) ON CONFLICT(wedding_id,category) DO UPDATE SET amount_minor=EXCLUDED.amount_minor RETURNING *',[weddingId,entry.category,entry.amountMinor])).rows[0]!;
-        await this.audit(c,weddingId,actorId,'budget.updated','budget',row.id,requestId);items.push(this.dto(row));
+  async setBudgets(
+    weddingId: string,
+    actorId: string,
+    input: unknown,
+    requestId: string | null = null,
+  ) {
+    const d = budgetBatchSchema.parse(input);
+    return this.access.withRole(weddingId, actorId, 'editor', async (c) => {
+      const items = [];
+      for (const entry of d.items) {
+        const row = (
+          await c.query(
+            'INSERT INTO budgets(wedding_id,category,amount_minor) VALUES($1,$2,$3) ON CONFLICT(wedding_id,category) DO UPDATE SET amount_minor=EXCLUDED.amount_minor RETURNING *',
+            [weddingId, entry.category, entry.amountMinor],
+          )
+        ).rows[0]!;
+        await this.audit(c, weddingId, actorId, 'budget.updated', 'budget', row.id, requestId);
+        items.push(this.dto(row));
       }
-      return {items};
+      return { items };
     });
   }
   async aggregate(weddingId: string, actorId: string) {
