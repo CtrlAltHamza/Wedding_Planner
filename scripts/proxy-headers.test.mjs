@@ -14,7 +14,7 @@ test('trusted client addresses must be valid bounded IPv4 or IPv6 values',()=>{
 
 test('the installed Vercel SDK forwards request-header overrides and supplies the trusted address',async()=>{
  const {ipAddress,next}=await import('@vercel/functions');
- const request=new Request('https://site.vercel.app/api/healthz',{headers:{'x-forwarded-for':'192.0.2.40'}});
+ const request=new Request('https://site.vercel.app/api/healthz',{headers:{'x-real-ip':'192.0.2.40','x-forwarded-for':'198.51.100.99'}});
  const response=next({request:{headers:proxyHeaders(request,'ab'.repeat(32),ipAddress(request))}});
  assert.equal(response.headers.get('x-middleware-next'),'1');
  assert.equal(response.headers.get('x-middleware-request-x-planner-proxy-auth'),'ab'.repeat(32));
