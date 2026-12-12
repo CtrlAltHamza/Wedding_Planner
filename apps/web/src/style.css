@@ -2181,3 +2181,33 @@ textarea {
     padding-top: 0;
   }
 }
+
+.expense-charts {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.25rem;margin:1.5rem 0}
+.expense-charts .timeline-chart {grid-column:1/-1}
+.chart-card {padding:1.5rem;min-width:0}
+.chart-card h2 {font-size:1.3rem}
+.chart-card details {margin-top:1rem;overflow:auto}
+.chart-card details table {width:100%}
+.chart-canvas {width:100%;min-width:0}
+.expense-actions,.table-toolbar,.table-pagination {display:flex;align-items:center;flex-wrap:wrap;gap:.7rem;margin:1rem 0}
+.table-toolbar {padding:0 1rem}
+.table-toolbar p {flex:1;min-width:200px;font-size:.8rem}
+.expense-sheet {padding:0;overflow:hidden}
+.expense-sheet table {width:100%;border-collapse:collapse;white-space:nowrap}
+.expense-sheet th,.expense-sheet td {padding:.85rem 1rem;border-bottom:1px solid var(--border)}
+.expense-sheet th {text-align:left;font-size:.75rem;font-weight:600}
+.expense-sheet td {font-size:.85rem}
+.expense-sheet td[data-cell]:focus {outline:2px solid var(--sage);outline-offset:-3px;background:var(--surface)}
+.expense-sheet td[data-cell] {cursor:cell}
+.sheet-editor {display:flex;align-items:center;gap:.3rem}
+.sheet-editor input,.sheet-editor select {min-width:150px;width:180px}
+.expense-detail-summary {display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin:1rem 0}
+.expense-detail-summary small,.expense-detail-summary strong {display:block}
+.expense-detail-summary small {font-size:.75rem}
+.dialog-section-title {margin:1.7rem 0 .8rem;font-size:1.15rem}
+.payment-list>div,.receipt-list>div {display:flex;align-items:center;gap:.75rem;padding:.75rem 0;border-bottom:1px solid var(--border)}
+.payment-list>div>div,.receipt-list>div>span {flex:1;min-width:0}
+.payment-list small,.receipt-list small {display:block;font-size:.75rem}
+.receipt-list strong {overflow-wrap:anywhere}
+@media(max-width:700px){.expense-charts{grid-template-columns:1fr}.expense-detail-summary{grid-template-columns:1fr}.chart-card{padding:1rem}}
+@media(prefers-reduced-motion:reduce){.recharts-wrapper *{animation:none!important;transition:none!important}}

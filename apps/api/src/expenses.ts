@@ -242,5 +242,6 @@ export function expenseRouter(
       res.status(204).end();
     }),
   );
+  router.put('/:weddingId/budgets',edit,asyncHandler(async(req,res)=>{res.json(await service.setBudgets(String(req.params.weddingId),res.locals.actor.userId,req.body,res.locals.requestId));}));
   return router;
 }

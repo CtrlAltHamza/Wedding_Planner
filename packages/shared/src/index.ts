@@ -189,9 +189,7 @@ export const expenseCreateSchema = expenseFields.extend({
   currency: expenseFields.shape.currency.optional(),
   incurredOn: expenseFields.shape.incurredOn.optional(),
 });
-export const expensePatchSchema = expenseFields
-  .partial()
-  .refine(nonempty, 'Provide at least one field');
+export const expensePatchSchema=expenseFields.partial().extend({expectedRevision:z.number().int().min(1).max(2147483647).optional()}).refine(value=>Object.keys(value).some(key=>key!=='expectedRevision'),'Provide at least one expense field');
 export const expenseListSchema = paginationSchema.extend({
   sort: z.enum(['createdAt', 'description', 'amountMinor', 'incurredOn']).default('incurredOn'),
   eventId: uuidSchema.optional(),
@@ -295,3 +293,5 @@ export const reportDownloadSchema = z
     signature: z.string().regex(/^[a-f0-9]{64}$/),
   })
   .strict();
+
+export const budgetBatchSchema=z.object({items:z.array(z.object({category:categorySchema,amountMinor:minor}).strict()).min(1).max(7)}).strict().refine(value=>new Set(value.items.map(item=>item.category)).size===value.items.length,'Each category may appear once');

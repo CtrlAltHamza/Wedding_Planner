@@ -137,6 +137,19 @@ describe.skipIf(!testUrl)('expense, budget, payment and receipt boundaries', () 
     ...extra,
   });
   const create = () => service.create(f.wedding, f.owner, sample());
+  it('uses revisions to prevent stale edits and supports atomic category budget updates',async()=>{
+    const e=await create();expect(e.revision).toBe(1);
+    const results=await Promise.allSettled([service.update(f.wedding,f.owner,String(e.id),{description:'First',expectedRevision:1}),service.update(f.wedding,f.owner,String(e.id),{description:'Second',expectedRevision:1})]);
+    expect(results.filter(result=>result.status==='fulfilled')).toHaveLength(1);
+    expect((await service.get(f.wedding,f.owner,String(e.id))).revision).toBe(2);
+    await expect(service.update(f.wedding,f.owner,String(e.id),{expectedRevision:2})).rejects.toThrow();
+    const response=await request(app).put(base()+'/budgets').auth(f.ownerToken,{type:'bearer'}).send({items:[{category:'hall',amountMinor:100},{category:'food',amountMinor:200}]});
+    expect(response.status).toBe(200);expect(response.body.items).toHaveLength(2);
+    expect((await request(app).put(base()+'/budgets').auth(f.viewerToken,{type:'bearer'}).send({items:[{category:'hall',amountMinor:100}]})).status).toBe(403);
+    expect((await request(app).put(base()+'/budgets').auth(f.ownerToken,{type:'bearer'}).send({items:[{category:'hall',amountMinor:1},{category:'hall',amountMinor:2}]})).status).toBe(400);
+    expect((await request(app).put(base()+'/budgets').auth(f.ownerToken,{type:'bearer'}).send({items:[{category:'hall',amountMinor:500},{category:'food',amountMinor:1.5}]})).status).toBe(400);
+    expect((await service.budgets(f.wedding,f.owner)).items.find(row=>row.category==='hall')!.amountMinor).toBe(100);
+  });
   it('creates and updates integer expenses with derived unpaid/partial/paid status and pagination', async () => {
     let r = await request(app)
       .post(base() + '/expenses')

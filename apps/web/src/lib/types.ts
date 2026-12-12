@@ -93,3 +93,8 @@ export interface DashboardData {
   events: { total: number; upcoming: EventRecord[] };
   vendors: { total: number };
 }
+
+export interface ExpenseRecord{id:string;weddingId:string;eventId:string;vendorId:string|null;description:string;amountMinor:number;currency:string;category:string;incurredOn:string;paidMinor:number;outstandingMinor:number;status:'unpaid'|'partial'|'paid';revision:number;createdAt:string;updatedAt:string}
+export interface PaymentRecord{id:string;expenseId:string;amountMinor:number;paidAt:string;reference:string}
+export interface ReceiptRecord{id:string;filename:string;mediaType:string;sha256:string;size:number;createdAt:string}
+export interface BudgetRecord{id:string;category:string;amountMinor:number}

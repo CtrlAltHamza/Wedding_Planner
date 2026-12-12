@@ -5,6 +5,7 @@ import { LoginPage, SignupPage, VerifyPage } from './pages/AuthPages';
 import { AppShell } from './components/AppShell';
 import { WeddingLayout } from './components/WeddingLayout';
 import { WeddingsPage } from './pages/WeddingsPage';
+import { ExpensesPage } from './pages/ExpensesPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { CollectionPage } from './pages/CollectionPage';
 import { SettingsPage, AcceptInvitationPage } from './pages/SettingsPage';
@@ -54,7 +55,8 @@ export function App() {
               <Route path="tasks" element={<CollectionPage key="tasks" kind="tasks" />} />
               <Route path="vendors" element={<CollectionPage key="vendors" kind="vendors" />} />
               <Route path="settings" element={<SettingsPage />} />
-              {['expenses', 'chat', 'reminders', 'reports'].map((path) => (
+              <Route path="expenses" element={<ExpensesPage />} />
+              {['chat', 'reminders', 'reports'].map((path) => (
                 <Route path={path} key={path} element={<PendingPage />} />
               ))}
             </Route>

@@ -17,6 +17,7 @@ const inputs = {
   ExpensePatch: schemas.expensePatchSchema,
   Payment: schemas.paymentSchema,
   Budget: schemas.budgetSchema,
+  BudgetBatch: schemas.budgetBatchSchema,
   ReceiptMetadata: schemas.receiptMetadataSchema,
   Signup: schemas.signupSchema,
   Login: schemas.loginSchema,
@@ -242,6 +243,7 @@ operation(
   { status: 204 },
 );
 operation('get', '/weddings/{weddingId}/budgets', 'List category budgets');
+operation('put', '/weddings/{weddingId}/budgets', 'Atomically set category budgets', 'BudgetBatch');
 operation('put', '/weddings/{weddingId}/budgets/{category}', 'Set category budget', 'Budget');
 paths['/weddings/{weddingId}/budgets/{category}']!.put!.parameters = [
   { name: 'weddingId', in: 'path', required: true, schema: { type: 'string', format: 'uuid' } },
@@ -380,11 +382,7 @@ paths['/weddings/{weddingId}/reports/{id}/download']!.get!.parameters = [
     z.toJSONSchema(schemas.reportDownloadSchema, { io: 'input' }).properties ?? {},
   ).map(([name, schema]) => ({ name, in: 'query', required: true, schema })),
 ];
-operation(
-  'get',
-  '/weddings/{weddingId}/dashboard',
-  'Read complete wedding counts, RSVP totals and upcoming events/tasks',
-);
+operation('get','/weddings/{weddingId}/dashboard','Read complete wedding counts, RSVP totals and upcoming events/tasks');
 export const openApiDocument = {
   openapi: '3.1.0',
   info: {
