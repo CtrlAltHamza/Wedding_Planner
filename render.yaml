@@ -1,0 +1,57 @@
+# Paid production resources. Review Render's quote before applying this Blueprint.
+# The Vercel frontend is configured separately by vercel.mjs.
+services:
+  - type: web
+    name: wedding-planner-api
+    runtime: image
+    plan: 0.5c-512mb
+    region: singapore
+    numInstances: 1
+    image:
+      url: ghcr.io/ctrlalthamza/wedding-planner-api:1.0.0
+    healthCheckPath: /readyz
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: '3000'
+      - key: COOKIE_SECURE
+        value: 'true'
+      - key: TRUST_PROXY_HOPS
+        value: '1'
+      - key: NOTIFICATION_PROVIDER
+        value: mock
+      - key: EMAIL_PROVIDER
+        value: smtp
+      - key: SMTP_PORT
+        value: '587'
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: PHONE_ENCRYPTION_KEY
+        sync: false
+      - key: REPORT_SIGNING_SECRET
+        sync: false
+      - key: METRICS_TOKEN
+        sync: false
+      - key: PROXY_SHARED_SECRET
+        sync: false
+      - key: WEB_ORIGIN
+        sync: false
+      - key: EMAIL_FROM
+        sync: false
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASSWORD
+        sync: false
+databases:
+  - name: wedding-planner-db
+    databaseName: wedding
+    user: wedding_admin
+    postgresMajorVersion: '16'
+    region: singapore
+    plan: 0.1c-256mb
+    diskSizeGB: 1

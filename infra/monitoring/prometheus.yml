@@ -1,0 +1,16 @@
+# Replace the target with the approved Render API hostname.
+global:
+  scrape_interval: 30s
+  evaluation_interval: 30s
+rule_files:
+  - /etc/prometheus/alerts.yml
+scrape_configs:
+  - job_name: wedding-planner
+    scheme: https
+    metrics_path: /metrics
+    scrape_timeout: 10s
+    authorization:
+      type: Bearer
+      credentials_file: /etc/prometheus/secrets/metrics-token
+    static_configs:
+      - targets: ['wedding-planner-api.onrender.com:443']
