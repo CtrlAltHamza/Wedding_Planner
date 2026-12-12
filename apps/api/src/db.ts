@@ -1,8 +1,8 @@
-import { Pool,types } from 'pg';
+import { Pool, types } from 'pg';
 import type { PoolClient } from 'pg';
 
 // PostgreSQL DATE is a calendar value, not a browser-local timestamp.
-types.setTypeParser(types.builtins.DATE,(value:string)=>value);
+types.setTypeParser(types.builtins.DATE, (value: string) => value);
 
 export function createDatabase(connectionString: string) {
   return new Pool({
