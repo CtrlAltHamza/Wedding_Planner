@@ -2,7 +2,7 @@ import { z } from 'zod';
 import * as schemas from '@wedding-planner/shared';
 
 const inputs = {
-  FeatureFlag:schemas.featureFlagSchema,
+  FeatureFlag: schemas.featureFlagSchema,
   ReportCreate: schemas.reportCreateSchema,
   ReportList: schemas.reportListSchema,
   ReportDownload: schemas.reportDownloadSchema,
@@ -121,8 +121,14 @@ operation('post', '/weddings', 'Create wedding and owner membership', 'WeddingCr
   status: 201,
 });
 operation('get', '/weddings/{weddingId}', 'Read a wedding');
-operation('get','/weddings/{weddingId}/flags','Read wedding presentation flags');
-operation('put','/weddings/{weddingId}/flags/expense_charts','Set expense chart visibility','FeatureFlag',{owner:true});
+operation('get', '/weddings/{weddingId}/flags', 'Read wedding presentation flags');
+operation(
+  'put',
+  '/weddings/{weddingId}/flags/expense_charts',
+  'Set expense chart visibility',
+  'FeatureFlag',
+  { owner: true },
+);
 operation('patch', '/weddings/{weddingId}', 'Update a wedding (editor or owner)', 'WeddingPatch');
 operation('delete', '/weddings/{weddingId}', 'Delete a wedding and its records', undefined, {
   status: 204,

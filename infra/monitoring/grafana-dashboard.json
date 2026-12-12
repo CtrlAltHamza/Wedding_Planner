@@ -3,9 +3,7 @@
   "uid": "wedding-planner",
   "title": "Wedding Planner operations",
   "description": "Aggregate operational metrics. No wedding IDs, phone numbers, emails or message content. Mock and Meta delivery are separate.",
-  "tags": [
-    "wedding-planner"
-  ],
+  "tags": ["wedding-planner"],
   "timezone": "browser",
   "schemaVersion": 39,
   "version": 1,

@@ -14,7 +14,7 @@ if (existsSync(rootEnv) || existsSync(apiEnv)) {
   const jwtSecret = secret();
   const phoneKey = secret();
   const reportSecret = secret();
-  const metricsToken=secret();
+  const metricsToken = secret();
   const root = [
     `POSTGRES_PASSWORD=${secret()}`,
     `APP_DATABASE_PASSWORD=${appPassword}`,

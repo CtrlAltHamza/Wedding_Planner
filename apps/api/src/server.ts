@@ -1,4 +1,4 @@
-import {FeatureFlagService} from './services/feature-flags.js';
+import { FeatureFlagService } from './services/feature-flags.js';
 import { ReportService } from './services/reports.js';
 import { schedule } from 'node-cron';
 import { ReminderService } from './services/reminders.js';
@@ -47,7 +47,7 @@ try {
     chat,
     reminders,
     reports,
-    flags:new FeatureFlagService(authorization),
+    flags: new FeatureFlagService(authorization),
   });
   let queueWork: Promise<unknown> | undefined;
   const worker = setInterval(() => {

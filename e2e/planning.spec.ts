@@ -56,19 +56,21 @@ test('complete collaborative planning journey', async ({ page }, info) => {
   await page.getByRole('button', { name: 'Undo last cell edit' }).click();
   await expect(cell).toHaveText('Synthetic dinner');
   await expect(page.getByRole('heading', { name: 'Budget & commitments' })).toBeVisible();
-  await navigate(page,'settings');
-  const chartPreference=page.getByRole('checkbox',{name:'Show budget and spending charts on the expense page'});
+  await navigate(page, 'settings');
+  const chartPreference = page.getByRole('checkbox', {
+    name: 'Show budget and spending charts on the expense page',
+  });
   await expect(chartPreference).toBeChecked();
   await chartPreference.uncheck();
-  await expect(page.getByText('Chart preference saved.',{exact:true})).toBeVisible();
-  await navigate(page,'expenses');
-  await expect(page.getByRole('heading',{name:'Budget & commitments'})).not.toBeVisible();
+  await expect(page.getByText('Chart preference saved.', { exact: true })).toBeVisible();
+  await navigate(page, 'expenses');
+  await expect(page.getByRole('heading', { name: 'Budget & commitments' })).not.toBeVisible();
   await expect(page.locator('td[data-cell="0-0"]')).toHaveText('Synthetic dinner');
-  await navigate(page,'settings');
+  await navigate(page, 'settings');
   await chartPreference.check();
   await expect(chartPreference).toBeEnabled();
-  await navigate(page,'expenses');
-  await expect(page.getByRole('heading',{name:'Budget & commitments'})).toBeVisible();
+  await navigate(page, 'expenses');
+  await expect(page.getByRole('heading', { name: 'Budget & commitments' })).toBeVisible();
   await page.getByRole('button', { name: 'Details', exact: true }).click();
   dialog = page.getByRole('dialog', { name: 'Payments & receipts' });
   await dialog.getByLabel('Payment (PKR)', { exact: true }).fill('100.00');

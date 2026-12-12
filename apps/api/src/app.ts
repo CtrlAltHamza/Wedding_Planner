@@ -1,7 +1,7 @@
-import {Metrics} from './metrics.js';
-import {featureFlagRouter} from './feature-flags.js';
-import type {FeatureFlagService} from './services/feature-flags.js';
-import {trustedFrontendProxy} from './proxy.js';
+import { Metrics } from './metrics.js';
+import { featureFlagRouter } from './feature-flags.js';
+import type { FeatureFlagService } from './services/feature-flags.js';
+import { trustedFrontendProxy } from './proxy.js';
 import { reportRouter } from './reports.js';
 import type { ReportService } from './services/reports.js';
 import { reminderRouter, metaWebhookRouter } from './reminders.js';
@@ -36,7 +36,7 @@ export interface AppDependencies {
   chat?: ChatService;
   reminders?: ReminderService;
   reports?: ReportService;
-  flags?:FeatureFlagService;
+  flags?: FeatureFlagService;
   database?: { query: (text: string) => Promise<unknown> };
   logger?: Logger;
 }
@@ -55,7 +55,7 @@ export function createApp({
   logger = createLogger(config.nodeEnv === 'test' ? 'silent' : 'info'),
 }: AppDependencies) {
   const app = express();
-  const metrics=new Metrics();
+  const metrics = new Metrics();
   app.use(metrics.middleware);
   app.disable('x-powered-by');
   app.disable('etag');
@@ -141,7 +141,7 @@ export function createApp({
         next(new ApiError(429, 'RATE_LIMITED', 'Too many requests; try again shortly')),
     }),
   );
-  app.get('/metrics',metrics.endpoint(config.metricsToken,database));
+  app.get('/metrics', metrics.endpoint(config.metricsToken, database));
   if (reminders && config.metaAppSecret)
     app.use('/api/webhooks/meta', metaWebhookRouter(reminders));
   app.use(express.json({ limit: '64kb', strict: true }));
@@ -154,7 +154,8 @@ export function createApp({
     app.use('/api/weddings', chatRouter(authService, authorization, chat));
   if (authService && authorization && reminders)
     app.use('/api/weddings', reminderRouter(authService, authorization, reminders));
-  if(authService&&authorization&&flags)app.use('/api/weddings',featureFlagRouter(authService,authorization,flags));
+  if (authService && authorization && flags)
+    app.use('/api/weddings', featureFlagRouter(authService, authorization, flags));
   if (authService && authorization && reports)
     app.use('/api/weddings', reportRouter(authService, authorization, reports));
   app.get('/api/openapi.json', (_req, res) => res.json(openApiDocument));

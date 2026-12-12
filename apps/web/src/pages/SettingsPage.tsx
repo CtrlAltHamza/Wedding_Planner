@@ -1,4 +1,4 @@
-import {FeatureFlagsSection} from '../components/FeatureFlagsSection';
+import { FeatureFlagsSection } from '../components/FeatureFlagsSection';
 import { useEffect, useId, useState } from 'react';
 import { Link, useNavigate, useOutletContext } from 'react-router-dom';
 import { useMutation, useQuery } from '@tanstack/react-query';
@@ -216,7 +216,7 @@ export function SettingsPage() {
             )}
           </form>
         </section>
-        <FeatureFlagsSection weddingId={wedding.id} owner={owner}/>
+        <FeatureFlagsSection weddingId={wedding.id} owner={owner} />
         <section className="surface">
           <h2>Your planning circle</h2>
           <p className="muted">Owners manage access. Editors plan. Viewers can read and export.</p>
