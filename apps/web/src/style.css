@@ -2632,5 +2632,9 @@ kbd {
   gap: 8px;
 }
 
-.list-filters .search-field {min-width:220px}
-.list-filters .filter-select select {min-width:170px}
+.list-filters .search-field {
+  min-width: 220px;
+}
+.list-filters .filter-select select {
+  min-width: 170px;
+}
