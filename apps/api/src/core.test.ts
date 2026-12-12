@@ -132,6 +132,7 @@ describe.skipIf(!testUrl)('core domain API boundaries', () => {
       .auth(f.ownerToken, { type: 'bearer' })
       .send({ name: 'Z wedding', weddingDate: '2027-08-01', totalBudgetMinor: 50000 });
     expect(r.status).toBe(201);
+    expect(r.body.weddingDate).toBe('2027-08-01');
     expect(r.body).toMatchObject({ role: 'owner', currency: 'PKR', totalBudgetMinor: 50000 });
     r = await request(app)
       .get('/api/weddings?sort=name&direction=asc&search=Wedding&limit=1&offset=0')
