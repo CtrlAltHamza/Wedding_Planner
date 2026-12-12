@@ -37,7 +37,8 @@ export class RealtimeChat {
    connectionStateRecovery:undefined,
   });
   this.io.use((socket,next)=>{
-   const token:unknown=socket.handshake.auth.token;
+   const credentials:unknown=socket.handshake.auth;
+   const token=credentials&&typeof credentials==='object'&&'token' in credentials?credentials.token:undefined;
    if(typeof token!=='string'||token.length>4096){next(new Error('UNAUTHENTICATED'));return;}
    void auth.authenticate(token).then(actor=>{
     socket.data.token=token;socket.data.actor=actor;socket.data.rooms=new Set<string>();next();
@@ -64,7 +65,10 @@ export class RealtimeChat {
     const r=chatRoomSchema.parse(input),room=roomName(r.weddingId,r.eventId);
     this.activity.take(actor.userId);
     if(!socket.data.rooms.has(room)&&socket.data.rooms.size>=20)throw new ApiError(429,'ROOM_LIMIT','Leave an event before joining another');
-    await chat.withRead(actor.userId,r,async()=>{await socket.join(room);socket.data.rooms.add(room);});
+    const alreadyJoined=socket.data.rooms.has(room);
+    socket.data.rooms.add(room);
+    try {await chat.withRead(actor.userId,r,async()=>{await socket.join(room);});}
+    catch(error){if(!alreadyJoined)socket.data.rooms.delete(room);throw error;}
     return {eventId:r.eventId};
    });
    handler('chat:leave',async input=>{
