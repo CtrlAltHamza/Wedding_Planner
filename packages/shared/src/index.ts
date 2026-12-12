@@ -250,3 +250,7 @@ export const chatHistorySchema = z
   })
   .strict();
 export const chatCursorSchema = z.object({ id: uuidSchema, createdAt: z.iso.datetime() }).strict();
+
+export const reminderCreateSchema=z.object({eventId:uuidSchema,scheduledAt:z.iso.datetime({offset:true}).optional(),offsetMinutes:z.array(z.number().int().min(1).max(525600)).min(1).max(10).optional()}).strict().refine(d=>!(d.scheduledAt&&d.offsetMinutes),'Choose an absolute time or offsets');
+export const reminderListSchema=paginationSchema.extend({sort:z.literal('createdAt').default('createdAt'),status:z.enum(['pending','processing','complete','cancelled','dead_letter']).optional(),eventId:uuidSchema.optional()});
+export const notificationListSchema=paginationSchema.pick({limit:true,offset:true}).extend({status:z.enum(['pending','processing','sent','delivered','read','failed','skipped','dead_letter']).optional()});

@@ -25,7 +25,8 @@
     "jose": "6.3.1",
     "nodemailer": "10.6.6",
     "cookie-parser": "1.4.7",
-    "socket.io": "4.8.4"
+    "socket.io": "4.8.4",
+    "node-cron": "4.6.0"
   },
   "devDependencies": {
     "@types/express": "4.17.23",
