@@ -279,6 +279,19 @@ export const notificationListSchema = paginationSchema.pick({ limit: true, offse
     .optional(),
 });
 
-export const reportCreateSchema=z.object({kind:z.enum(['budget','guests','event']),format:z.enum(['pdf','csv']),eventId:uuidSchema.nullable().default(null)}).strict();
-export const reportListSchema=paginationSchema.pick({limit:true,offset:true}).extend({status:z.enum(['pending','processing','ready','failed']).optional()});
-export const reportDownloadSchema=z.object({expires:z.string().regex(/^[0-9]{1,12}$/),signature:z.string().regex(/^[a-f0-9]{64}$/)}).strict();
+export const reportCreateSchema = z
+  .object({
+    kind: z.enum(['budget', 'guests', 'event']),
+    format: z.enum(['pdf', 'csv']),
+    eventId: uuidSchema.nullable().default(null),
+  })
+  .strict();
+export const reportListSchema = paginationSchema
+  .pick({ limit: true, offset: true })
+  .extend({ status: z.enum(['pending', 'processing', 'ready', 'failed']).optional() });
+export const reportDownloadSchema = z
+  .object({
+    expires: z.string().regex(/^[0-9]{1,12}$/),
+    signature: z.string().regex(/^[a-f0-9]{64}$/),
+  })
+  .strict();

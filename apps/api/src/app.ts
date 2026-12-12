@@ -144,7 +144,8 @@ export function createApp({
     app.use('/api/weddings', chatRouter(authService, authorization, chat));
   if (authService && authorization && reminders)
     app.use('/api/weddings', reminderRouter(authService, authorization, reminders));
-  if(authService && authorization && reports) app.use('/api/weddings',reportRouter(authService,authorization,reports));
+  if (authService && authorization && reports)
+    app.use('/api/weddings', reportRouter(authService, authorization, reports));
   app.get('/api/openapi.json', (_req, res) => res.json(openApiDocument));
   if (authService && authorization && coreService)
     app.use('/api', coreRouter(authService, authorization, coreService));
