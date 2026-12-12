@@ -6,7 +6,10 @@ import { ApiError } from '../errors.js';
 
 const rank: Record<WeddingRole, number> = { viewer: 0, editor: 1, owner: 2 };
 export class AuthorizationService {
-  constructor(private readonly db: Pool, private readonly onMembershipChanged?: (weddingId: string, userId: string) => void) {}
+  constructor(
+    private readonly db: Pool,
+    private readonly onMembershipChanged?: (weddingId: string, userId: string) => void,
+  ) {}
   async requireRole(
     weddingId: string,
     userId: string,
@@ -92,7 +95,7 @@ export class AuthorizationService {
       );
       return { userId, role };
     });
-    this.onMembershipChanged?.(weddingId,userId);
+    this.onMembershipChanged?.(weddingId, userId);
     return result;
   }
   setMemberRole(

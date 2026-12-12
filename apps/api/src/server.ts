@@ -17,8 +17,12 @@ try {
   database.on('error', (error) =>
     logger.error({ event: 'database_connection_failed', code: safeErrorCode(error) }),
   );
-  const authService = await AuthService.create(database, config, createEmailSender(config), {onSessionRevoked: id=>realtime?.revokeSession(id)});
-  const authorization = new AuthorizationService(database,(wedding,user)=>realtime?.revokeMembership(wedding,user));
+  const authService = await AuthService.create(database, config, createEmailSender(config), {
+    onSessionRevoked: (id) => realtime?.revokeSession(id),
+  });
+  const authorization = new AuthorizationService(database, (wedding, user) =>
+    realtime?.revokeMembership(wedding, user),
+  );
   const chat = new ChatService(authorization);
   const app = createApp({
     config,
@@ -44,7 +48,7 @@ try {
   const server = app.listen(config.port, '0.0.0.0', () =>
     logger.info({ event: 'server_started', port: config.port }),
   );
-  const realtime = new RealtimeChat(server,authService,chat,config);
+  const realtime = new RealtimeChat(server, authService, chat, config);
   server.requestTimeout = 30_000;
   server.headersTimeout = 15_000;
   server.keepAliveTimeout = 5_000;
@@ -74,16 +78,18 @@ try {
       logger.info({ event: 'server_stopping' });
       const deadline = setTimeout(() => process.exit(1), 10_000).unref();
       server.close(() => {
-        void Promise.resolve(queueWork).then(()=>database.end()).then(
-          () => {
-            clearTimeout(deadline);
-            process.exit(0);
-          },
-          () => {
-            clearTimeout(deadline);
-            process.exit(1);
-          },
-        );
+        void Promise.resolve(queueWork)
+          .then(() => database.end())
+          .then(
+            () => {
+              clearTimeout(deadline);
+              process.exit(0);
+            },
+            () => {
+              clearTimeout(deadline);
+              process.exit(1);
+            },
+          );
       });
       server.closeIdleConnections();
     });
