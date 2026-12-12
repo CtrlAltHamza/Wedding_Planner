@@ -20,7 +20,8 @@
     "@tanstack/react-table": "8.21.3",
     "recharts": "3.11.3",
     "framer-motion": "15.0.2",
-    "luxon": "3.7.2"
+    "luxon": "3.7.2",
+    "socket.io-client": "4.8.4"
   },
   "devDependencies": {
     "@types/react": "18.3.26",
