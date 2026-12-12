@@ -561,16 +561,16 @@ export class CoreService {
     return this.access.withRole(weddingId, actorId, 'owner', async (c) => {
       const total = (
         await c.query<{ total: number }>(
-          'SELECT count(*)::int AS total FROM invitations WHERE wedding_id=$1',
-          [weddingId],
+          'SELECT count(*)::int AS total FROM invitations WHERE wedding_id=$1 AND position(lower($2) in lower(email))>0',
+          [weddingId, p.search],
         )
       ).rows[0]!.total;
       const rows = (
         await c.query(
-          'SELECT id,email,role,status,expires_at,accepted_at,created_at FROM invitations WHERE wedding_id=$1 ORDER BY created_at ' +
+          'SELECT id,email,role,status,expires_at,accepted_at,created_at FROM invitations WHERE wedding_id=$1 AND position(lower($2) in lower(email))>0 ORDER BY created_at ' +
             (p.direction === 'asc' ? 'ASC' : 'DESC') +
-            ',id LIMIT $2 OFFSET $3',
-          [weddingId, p.limit, p.offset],
+            ',id LIMIT $3 OFFSET $4',
+          [weddingId, p.search, p.limit, p.offset],
         )
       ).rows;
       return { items: rows.map((r) => this.dto(r)), total, limit: p.limit, offset: p.offset };

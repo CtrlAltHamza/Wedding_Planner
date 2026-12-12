@@ -683,6 +683,10 @@ describe.skipIf(!testUrl)('core domain API boundaries', () => {
       .auth(f.ownerToken, { type: 'bearer' });
     expect(r.status).toBe(200);
     expect(r.body.total).toBe(2);
+    const searched = await core.invitations(f.wedding, f.owner, { search: f.outsiderEmail });
+    expect(searched.total).toBe(2);
+    const absent = await core.invitations(f.wedding, f.owner, { search: 'absent-address' });
+    expect(absent.total).toBe(0);
     expect(r.text).not.toContain('tokenHash');
     expect(
       (
