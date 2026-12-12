@@ -7,8 +7,8 @@ let accessToken:string|null=null;
 let activeUserId:string|null=null;
 let epoch=0;
 let localSessionQueue:Promise<unknown>=Promise.resolve();
-function sessionLock<T>(work:()=>Promise<T>):Promise<T>{
- if(typeof navigator!=='undefined'&&navigator.locks)return navigator.locks.request('wedding-planner-refresh',work);
+async function sessionLock<T>(work:()=>Promise<T>):Promise<T>{
+ if(typeof navigator!=='undefined'&&navigator.locks)return await navigator.locks.request('wedding-planner-refresh',work);
  const result=localSessionQueue.then(work);localSessionQueue=result.then(()=>undefined,()=>undefined);return result;
 }
 let refreshPending:Promise<User>|null=null;
