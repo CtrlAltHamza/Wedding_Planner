@@ -1,0 +1,86 @@
+name: wedding-planner
+
+services:
+  db:
+    image: postgres:16.16-alpine3.25@sha256:38fc304aa5b136f221507ef048367b45c83eb46f171b72bb944de128966a79d6
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: wedding
+      POSTGRES_USER: wedding_admin
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Generate .env using scripts/setup-local.mjs}
+      APP_DATABASE_PASSWORD: ${APP_DATABASE_PASSWORD:?Generate .env}
+      MIGRATION_DATABASE_PASSWORD: ${MIGRATION_DATABASE_PASSWORD:?Generate .env}
+    ports:
+      - '127.0.0.1:5432:5432'
+    volumes:
+      - database:/var/lib/postgresql/data
+      - ./postgres-init.sh:/docker-entrypoint-initdb.d/01-roles.sh:ro
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U wedding_admin -d wedding']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  migrate:
+    build:
+      context: ..
+      dockerfile: apps/api/Dockerfile
+      target: migration
+    environment:
+      NODE_ENV: production
+      MIGRATION_DATABASE_URL: postgres://wedding_migrator:${MIGRATION_DATABASE_PASSWORD:?Generate .env}@db:5432/wedding
+    depends_on:
+      db:
+        condition: service_healthy
+    read_only: true
+    tmpfs: ['/tmp']
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+
+  api:
+    build:
+      context: ..
+      dockerfile: apps/api/Dockerfile
+    init: true
+    restart: unless-stopped
+    environment:
+      NODE_ENV: development
+      EMAIL_PROVIDER: mock
+      PORT: 3000
+      DATABASE_URL: postgres://wedding_app:${APP_DATABASE_PASSWORD:?Generate .env}@db:5432/wedding
+      WEB_ORIGIN: http://localhost:${WEB_PORT:-8080}
+      JWT_SECRET: ${JWT_SECRET:?Generate .env}
+      PHONE_ENCRYPTION_KEY: ${PHONE_ENCRYPTION_KEY:?Generate .env}
+      REPORT_SIGNING_SECRET: ${REPORT_SIGNING_SECRET:?Generate .env}
+      NOTIFICATION_PROVIDER: mock
+      COOKIE_SECURE: 'true'
+      TRUST_PROXY_HOPS: '1'
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    expose: ['3000']
+    read_only: true
+    tmpfs: ['/tmp']
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+
+  web:
+    build:
+      context: ..
+      dockerfile: apps/web/Dockerfile
+    init: true
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - '127.0.0.1:${WEB_PORT:-8080}:8080'
+    read_only: true
+    tmpfs: ['/tmp']
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+
+volumes:
+  database:

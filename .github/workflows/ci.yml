@@ -1,0 +1,68 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16.16-alpine3.25@sha256:38fc304aa5b136f221507ef048367b45c83eb46f171b72bb944de128966a79d6
+        env:
+          POSTGRES_DB: wedding_test
+          POSTGRES_USER: wedding_test
+          POSTGRES_PASSWORD: ci-only-password
+        ports: ['5433:5432']
+        options: >-
+          --health-cmd "pg_isready -U wedding_test -d wedding_test"
+          --health-interval 5s --health-timeout 3s --health-retries 20
+    env:
+      NODE_ENV: test
+      DATABASE_URL: postgres://wedding_app:ci-app-password@127.0.0.1:5433/wedding_test
+      TEST_DATABASE_URL: postgres://wedding_app:ci-app-password@127.0.0.1:5433/wedding_test
+      MIGRATION_DATABASE_URL: postgres://wedding_migrator:ci-migration-password@127.0.0.1:5433/wedding_test
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --no-fund
+      - name: Verify PostgreSQL service
+        env:
+          PGPASSWORD: ci-only-password
+        run: psql -h 127.0.0.1 -p 5433 -U wedding_test -d wedding_test -v ON_ERROR_STOP=1 -c 'SELECT 1'
+      - name: Prepare isolated migration and application roles
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: 5433
+          PGPASSWORD: ci-only-password
+          POSTGRES_USER: wedding_test
+          POSTGRES_DB: wedding_test
+          APP_DATABASE_PASSWORD: ci-app-password
+          MIGRATION_DATABASE_PASSWORD: ci-migration-password
+        run: sh infra/postgres-init.sh
+      - run: npm run db:migrate
+      - run: npm run db:check-migrations --workspace @wedding-planner/api
+      - run: npm run db:migrate
+      - run: npm run check
+      - name: Upload test coverage when present
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: coverage
+          path: coverage/
+          if-no-files-found: ignore
+          retention-days: 7

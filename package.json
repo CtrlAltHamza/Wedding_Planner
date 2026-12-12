@@ -1,0 +1,54 @@
+{
+  "name": "wedding-planner",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "A secure collaborative wedding and event planner",
+  "license": "MIT",
+  "engines": {
+    "node": ">=24.0.0 <25",
+    "npm": ">=10 <12"
+  },
+  "workspaces": [
+    "apps/api",
+    "apps/web",
+    "packages/shared"
+  ],
+  "scripts": {
+    "dev:api": "npm run dev --workspace @wedding-planner/api",
+    "db:migrate": "npm run db:migrate --workspace @wedding-planner/api",
+    "db:seed": "npm run db:seed --workspace @wedding-planner/api",
+    "dev:web": "npm run dev --workspace @wedding-planner/web",
+    "build": "npm run build --workspace @wedding-planner/shared && npm run build --workspace @wedding-planner/api && npm run build --workspace @wedding-planner/web",
+    "lint": "eslint . --max-warnings=0",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "npm run build --workspace @wedding-planner/shared && npm run typecheck --workspaces --if-present && tsc -p tsconfig.e2e.json",
+    "test": "vitest run --coverage",
+    "test:watch": "vitest",
+    "check:foundation": "node --test scripts/foundation.test.mjs",
+    "check": "npm run check:foundation && npm run lint && npm run format:check && npm run typecheck && npm test && npm run build",
+    "pretest": "npm run build --workspace @wedding-planner/shared && npm run font:prepare --workspace @wedding-planner/api",
+    "test:e2e": "playwright test",
+    "test:a11y": "playwright test accessibility"
+  },
+  "devDependencies": {
+    "@eslint/js": "9.39.5",
+    "@types/node": "24.19.5",
+    "eslint": "9.39.5",
+    "eslint-plugin-react-hooks": "5.2.0",
+    "eslint-plugin-react-refresh": "0.4.20",
+    "globals": "16.5.0",
+    "prettier": "3.10.2",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.75.0",
+    "vitest": "4.1.12",
+    "vite": "6.4.6",
+    "@vitest/coverage-v8": "4.1.12",
+    "@playwright/test": "1.66.0",
+    "@axe-core/playwright": "4.14.1"
+  },
+  "overrides": {
+    "vite": "$vite"
+  }
+}
