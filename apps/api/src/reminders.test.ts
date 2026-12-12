@@ -142,14 +142,14 @@ describe.skipIf(!testUrl)('durable consent-based reminders',()=>{
   expect((await request(app).get('/api/webhooks/meta?hub.mode=subscribe&hub.verify_token='+config.metaVerifyToken+'&hub.challenge=12345')).text).toBe('12345');
   expect((await request(app).get('/api/webhooks/meta?hub.mode=subscribe&hub.verify_token=wrong&hub.challenge=1')).status).toBe(403);
   const raw=payload('delivered');
-  expect((await request(app).post('/api/webhooks/meta').set('Content-Type','application/json').set('X-Hub-Signature-256','sha256='+'0'.repeat(64)).send(raw)).status).toBe(403);
+  expect((await request(app).post('/api/webhooks/meta').set('Content-Type','application/json').set('X-Hub-Signature-256','sha256='+'0'.repeat(64)).send(raw.toString('utf8'))).status).toBe(403);
   for(const status of ['delivered','delivered','sent','read','failed']){const body=payload(status);await service.webhook(body,signed(body));}
   expect((await db.query('SELECT status FROM notification_logs WHERE id=$1',[log.id])).rows[0]!.status).toBe('read');
   expect((await db.query('SELECT count(*)::int AS n FROM webhook_receipts WHERE notification_id=$1',[log.id])).rows[0]!.n).toBe(4);
   const body=payload('delivered','9999999999');await service.webhook(body,signed(body));
   const invalid=Buffer.from('{invalid');await expect(service.webhook(invalid,signed(invalid))).rejects.toMatchObject({code:'INVALID_JSON'});
   await expect(service.webhook(raw,undefined)).rejects.toMatchObject({code:'WEBHOOK_DENIED'});
-  const success=await request(app).post('/api/webhooks/meta').set('Content-Type','application/json').set('X-Hub-Signature-256',signed(raw)).send(raw);expect(success.status).toBe(200);
+  const success=await request(app).post('/api/webhooks/meta').set('Content-Type','application/json').set('X-Hub-Signature-256',signed(raw)).send(raw.toString('utf8'));expect(success.status).toBe(200);
  });
  it('denies foreign reads/writes and viewer scheduling/cancellation, and validates every protected route',async()=>{
   const id=await due();
