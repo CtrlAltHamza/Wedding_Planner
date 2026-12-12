@@ -39,7 +39,7 @@ export function RecordForm({kind,record,wedding,pending,onSave,onClose}:{kind:Co
    else candidate={name:raw.name,category:raw.category,phone:raw.phone||null,email:raw.email||null,notes:raw.notes};
   }catch(e){setError(e instanceof Error?e.message:'Check the selected local time.');return;}
   const schema={events:eventCreateSchema,guests:guestCreateSchema,tasks:taskCreateSchema,vendors:vendorCreateSchema}[kind],result=schema.safeParse(candidate);
-  if(!result.success){for(const issue of result.error.issues){const rawKey=String(issue.path[0]??(kind==='events'?'endsLocal':'name')),key=({startsAt:'startsLocal',endsAt:'endsLocal',dueAt:'dueLocal'} as Record<string,string>)[rawKey]??rawKey;form.setError(key,{message:'Check this field.'});}setError(kind==='events'?'Check the event details and make sure its end follows its start.':'Check the highlighted fields. Consent requires a source, phones need E.164, and amounts must be valid.');return;}
+  if(!result.success){for(const issue of result.error.issues){const rawKey=String(issue.path[0]??(kind==='events'?'endsLocal':'name')),key=({startsAt:'startsLocal',endsAt:'endsLocal',dueAt:'dueLocal'} as Record<string,string>)[rawKey]??rawKey;form.setError(key,{message:'Check this field.'});}setError(kind==='events'?'Check the event details and make sure its end follows its start.':kind==='guests'?'Check the highlighted fields. Use a phone starting with +, a party size of 1–20, and a source if consent is granted.':kind==='tasks'?'Check the task title, status and selected member.':'Check the vendor name, category, phone and email.');return;}
   const data:Record<string,unknown>={...result.data};
   if(record){
    const old=record as unknown as Record<string,unknown>;

@@ -20,7 +20,7 @@ const copy={
 };
 const field=(row:DomainRecord,key:string)=>(row as unknown as Record<string,unknown>)[key];
 export function CollectionPage({kind}:{kind:Collection}){
- const {wedding}=useOutletContext<WeddingOutlet>(),toast=useToast(),[params,setParams]=useSearchParams(),[search,setSearch]=useState(''),[debounced,setDebounced]=useState(''),[filter,setFilter]=useState(''),[page,setPage]=useState(0),[sorting,setSorting]=useState<SortingState>([{id:kind==='events'?'startsAt':kind==='tasks'?'dueAt':'name',desc:false}]);
+ const {wedding}=useOutletContext<WeddingOutlet>(),toast=useToast(),[params,setParams]=useSearchParams(),[search,setSearch]=useState(''),[debounced,setDebounced]=useState(''),[filter,setFilter]=useState(()=>kind==='guests'&&['pending','accepted','declined','tentative'].includes(params.get('status')??'')?params.get('status')!:''),[page,setPage]=useState(0),[sorting,setSorting]=useState<SortingState>([{id:kind==='events'?'startsAt':kind==='tasks'?'dueAt':'name',desc:false}]);
  const [editing,setEditing]=useState<DomainRecord|null>(null),[open,setOpen]=useState(false),[deleting,setDeleting]=useState<DomainRecord|null>(null),[guestEvent,setGuestEvent]=useState<EventRecord|null>(null),edit=wedding.role!=='viewer',text=copy[kind],base='/api/weddings/'+wedding.id+'/'+kind;
  useEffect(()=>{const timer=setTimeout(()=>{setDebounced(search);setPage(0);},250);return()=>clearTimeout(timer);},[search]);
  useEffect(()=>{if(params.get('create')==='1'&&edit){setEditing(null);setOpen(true);setParams({}, {replace:true});}},[params,setParams,edit]);

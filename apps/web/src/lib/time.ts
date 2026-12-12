@@ -20,10 +20,17 @@ export function countdown(day:string,zone:string,now=Date.now()){
  const target=DateTime.fromISO(day.slice(0,10),{zone}).startOf('day').toMillis(),seconds=Math.max(0,Math.floor((target-now)/1000));
  return {days:Math.floor(seconds/86400),hours:Math.floor(seconds%86400/3600),minutes:Math.floor(seconds%3600/60),seconds:seconds%60,finished:target<=now};
 }
+// Accounting minor units follow ISO 4217, not locale cash-display rounding.
+export function currencyDigits(currency:string){
+ if(['BIF','CLP','DJF','GNF','ISK','JPY','KMF','KRW','PYG','RWF','UGX','UYI','VND','VUV','XAF','XOF','XPF'].includes(currency))return 0;
+ if(['BHD','IQD','JOD','KWD','LYD','OMR','TND'].includes(currency))return 3;
+ if(['CLF','UYW'].includes(currency))return 4;
+ return 2;
+}
 export function money(minor:number,currency:string){
  if(!Number.isSafeInteger(minor))throw new Error('Unsupported monetary amount');
- const formatter=new Intl.NumberFormat('en-PK',{style:'currency',currency});
- const digits=formatter.resolvedOptions().maximumFractionDigits??2,scale=10n**BigInt(digits),value=BigInt(minor),whole=value/scale;
+ const digits=currencyDigits(currency),formatter=new Intl.NumberFormat('en-PK',{style:'currency',currency,minimumFractionDigits:digits,maximumFractionDigits:digits});
+ const scale=10n**BigInt(digits),value=BigInt(minor),whole=value/scale;
  const fraction=(value<0n?-(value%scale):value%scale).toString().padStart(digits,'0');
  return formatter.formatToParts(value<0n&&whole===0n?-0:whole).map(part=>part.type==='fraction'?fraction:part.value).join('');
 }

@@ -4,16 +4,11 @@ import { ToastContext } from '../lib/toast';
 import type { ToastType } from '../lib/toast';
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<{ id: number; message: string; type: ToastType }[]>([]),
-    timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+    timers = useRef<Set<ReturnType<typeof setTimeout>>>(new Set());
   const add = useCallback((message: string, type: ToastType = 'info') => {
     const id = Date.now() + Math.random();
     setItems((old) => [...old.slice(-2), { id, message, type }]);
-    timers.current.push(
-      setTimeout(
-        () => setItems((old) => old.filter((item) => item.id !== id)),
-        type === 'error' ? 8000 : 5000,
-      ),
-    );
+    const timer=setTimeout(()=>{setItems(old=>old.filter(item=>item.id!==id));timers.current.delete(timer);},type==='error'?8000:5000);timers.current.add(timer);
   }, []);
   useEffect(
     () => () => {

@@ -25,3 +25,5 @@ export interface MemberRecord{id:string;userId:string;displayName:string;email:s
 export interface FinanceSummary{currency:string;budgetMinor:number;categoryBudgetMinor:number;committedMinor:number;paidMinor:number;outstandingMinor:number;byCategory:{category:string;budgetMinor:number;committedMinor:number;paidMinor:number}[];overTime:{date:string;committedMinor:number;paidMinor:number}[]}
 export type Collection='events'|'guests'|'tasks'|'vendors';
 export type DomainRecord=EventRecord|GuestRecord|TaskRecord|VendorRecord;
+
+export interface DashboardData{guests:{total:number;people:number;consented:number;byStatus:{status:string;guests:number;people:number}[]};tasks:{total:number;done:number;upcoming:TaskRecord[]};events:{total:number;upcoming:EventRecord[]};vendors:{total:number}}
