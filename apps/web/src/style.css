@@ -1553,8 +1553,8 @@ textarea {
   overflow: hidden;
 }
 .countdown-banner .eyebrow {
-  color: #5b6b53;
-  font-size: 0.53rem;
+  color: #46563f;
+  font-size: 0.7rem;
 }
 .countdown-banner h2 {
   font-size: 2.35rem;
@@ -2594,3 +2594,5 @@ legend {
 kbd {border:1px solid var(--line);border-radius:4px;padding:.1rem .3rem;font-size:.75rem;background:var(--soft)}
 .table-scroll {overflow-x:auto;max-width:100%}
 @media(max-width:700px){.app-footer{flex-wrap:wrap}.shortcut-help{margin-left:0}}
+
+.password-group {display:grid;gap:8px}
