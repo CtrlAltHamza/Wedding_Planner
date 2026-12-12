@@ -14,6 +14,7 @@ if (existsSync(rootEnv) || existsSync(apiEnv)) {
   const jwtSecret = secret();
   const phoneKey = secret();
   const reportSecret = secret();
+  const metricsToken=secret();
   const root = [
     `POSTGRES_PASSWORD=${secret()}`,
     `APP_DATABASE_PASSWORD=${appPassword}`,
@@ -21,6 +22,7 @@ if (existsSync(rootEnv) || existsSync(apiEnv)) {
     `JWT_SECRET=${jwtSecret}`,
     `PHONE_ENCRYPTION_KEY=${phoneKey}`,
     `REPORT_SIGNING_SECRET=${reportSecret}`,
+    `METRICS_TOKEN=${metricsToken}`,
     'WEB_PORT=8080',
     '',
   ].join('\n');
@@ -33,6 +35,7 @@ if (existsSync(rootEnv) || existsSync(apiEnv)) {
     `JWT_SECRET=${jwtSecret}`,
     `PHONE_ENCRYPTION_KEY=${phoneKey}`,
     `REPORT_SIGNING_SECRET=${reportSecret}`,
+    `METRICS_TOKEN=${metricsToken}`,
     'NOTIFICATION_PROVIDER=mock',
     'COOKIE_SECURE=true',
     '',

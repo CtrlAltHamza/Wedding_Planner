@@ -51,6 +51,7 @@ services:
       WEB_ORIGIN: http://localhost:${WEB_PORT:-8080}
       JWT_SECRET: ${JWT_SECRET:?Generate .env}
       PHONE_ENCRYPTION_KEY: ${PHONE_ENCRYPTION_KEY:?Generate .env}
+      METRICS_TOKEN: ${METRICS_TOKEN:-}
       REPORT_SIGNING_SECRET: ${REPORT_SIGNING_SECRET:?Generate .env}
       NOTIFICATION_PROVIDER: mock
       COOKIE_SECURE: 'true'

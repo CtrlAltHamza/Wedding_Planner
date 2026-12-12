@@ -61,6 +61,8 @@ jobs:
       - run: npm run db:migrate
       - name: Verify managed PostgreSQL role bootstrap
         run: sh scripts/check-managed-db.sh
+      - name: Validate monitoring configuration and alert behavior
+        run: sh scripts/check-monitoring.sh
       - name: Validate GitHub Actions workflows
         run: sh scripts/check-workflows.sh
       - run: npm run check

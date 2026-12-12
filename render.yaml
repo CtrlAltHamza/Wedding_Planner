@@ -33,6 +33,8 @@ services:
         sync: false
       - key: REPORT_SIGNING_SECRET
         sync: false
+      - key: METRICS_TOKEN
+        sync: false
       - key: PROXY_SHARED_SECRET
         sync: false
       - key: WEB_ORIGIN

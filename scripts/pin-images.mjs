@@ -6,11 +6,13 @@ const references = [
   'nginx/nginx-unprivileged:1.30.9-alpine-slim',
   'postgres:16.16-alpine3.25',
   'grafana/k6:2.4.0',
+  'prom/prometheus:v3.17.0',
 ];
 const paths = [
   'apps/api/Dockerfile',
   'apps/web/Dockerfile',
   'infra/docker-compose.yml',
+  'scripts/check-monitoring.sh',
   '.github/workflows/e2e.yml',
   '.github/workflows/bootstrap.yml',
 ];

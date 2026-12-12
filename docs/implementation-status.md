@@ -22,7 +22,8 @@ Source of requirements: `wedding-planner-plan-and-prompt.md`, with the user-appr
 - **Step 18 verified:** 121 tests plus both desktop/mobile browser audits passed in run 49019162551. Axe found no WCAG 2.1 AA violations on login and all ten planning screens in both themes. Includes keyboard help/navigation, route focus, pre-render theme initialization, reduced motion and lazy page bundles. Desktop/mobile screenshots were reviewed; automated checks do not replace assistive-technology review.
 - **Step 19 verified:** 121 tests, all four desktop/mobile browser tests, migration checks, audit and complete Docker startup passed in run 49021709403. The bounded three-user load test passed with no HTTP failures. Includes signup/verification/login, wedding/event/guest creation and consent, expense edits/undo and one-paisa charts, payments/private receipts, cross-tab chat, mock reminders, PDF download and session restore.
 - **Step 20 verified:** 126 application tests, 15 native checks, all four dual-origin browser tests, dependency audit, workflow validation, migration round trips and Docker startup passed in run 49024593694. The load test had 0/214 HTTP failures. Includes GHCR SHA/semver images with SBOM/provenance, Conventional Commit release notes, protected production approval checks, separate migration identity, Vercel middleware/session proxy and direct Render chat/files. Provider resources, encrypted deployment secrets, reviewer rules and signed main review are still required before a live rollout; no cloud deployment or charges have occurred.
-- **Steps 21–22 pending:** Observability and final documentation/verification remain.
+- **Step 21 in progress:** Private Prometheus metrics, Grafana/alert configuration and audited wedding-scoped chart preferences are implemented and awaiting verification.
+- **Step 22 pending:** Final documentation, security scans, visual PDF review and release remain.
 
 ## Review and identity
 

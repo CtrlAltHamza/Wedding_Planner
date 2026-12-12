@@ -1,0 +1,59 @@
+groups:
+  - name: wedding-planner
+    rules:
+      - alert: WeddingApiUnreachable
+        expr: up{job="wedding-planner"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: Wedding API metrics cannot be scraped
+          description: Check Render availability, the metrics token and collector network.
+      - alert: WeddingDatabaseUnavailable
+        expr: wedding_database_available == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: Wedding API cannot query PostgreSQL
+          description: Check database availability and application-role access.
+      - alert: WeddingHttpErrors
+        expr: sum(rate(wedding_http_requests_total{status=~"5.."}[5m])) / clamp_min(sum(rate(wedding_http_requests_total[5m])), 0.001) > 0.05 and sum(increase(wedding_http_requests_total[5m])) >= 10
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: Wedding API error ratio exceeds five percent
+          description: Inspect sanitized request IDs and rollout health; do not attach personal data.
+      - alert: WeddingHttpSlow
+        expr: histogram_quantile(0.95, sum by (le) (rate(wedding_http_request_duration_seconds_bucket[5m]))) > 1
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: Wedding API p95 latency exceeds one second
+          description: Check database queries, connection pool saturation and resource limits.
+      - alert: WeddingDeadLetter
+        expr: sum by (queue) (wedding_job_queue_depth{status="dead_letter"}) > 0
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: A wedding job needs operator review
+          description: Diagnose provider or consent failures before retrying; a crash may have sent the message already.
+      - alert: WeddingQueueStalled
+        expr: max by (queue) (wedding_job_oldest_seconds{status=~"pending|processing|failed"}) > 900
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: Wedding jobs are overdue by fifteen minutes
+          description: Check worker activity, leases, provider access and database health.
+      - alert: WeddingMetaDeliveryFailures
+        expr: sum(wedding_notifications_last_hour{provider="meta",status=~"failed|dead_letter"}) / clamp_min(sum(wedding_notifications_last_hour{provider="meta",status=~"sent|delivered|read|failed|dead_letter"}), 1) > 0.05 and sum(wedding_notifications_last_hour{provider="meta",status=~"sent|delivered|read|failed|dead_letter"}) >= 5
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: Meta reminder failure ratio exceeds five percent
+          description: Check approved template, webhook signatures and provider status. Mock sends are excluded.

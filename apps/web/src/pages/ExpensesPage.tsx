@@ -1,3 +1,4 @@
+import {useFeatureFlags} from '../lib/feature-flags';
 import { useEffect, useRef, useState } from 'react';
 import { useOutletContext } from 'react-router-dom';
 import { useMutation, useQuery } from '@tanstack/react-query';
@@ -44,6 +45,7 @@ export function ExpensesPage() {
     [exporting, setExporting] = useState(false),
     [importFile, setImportFile] = useState<File | null>(null),
     [importOpen, setImportOpen] = useState(false);
+  const flags=useFeatureFlags(wedding.id);
   const lock = useRef(false);
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -276,7 +278,7 @@ export function ExpensesPage() {
               </div>
             ))}
           </div>
-          <ExpenseCharts summary={finance.data} />
+          {flags.isPending?<Spinner label="Loading chart preference…"/>:flags.isError?<ErrorPanel message="Chart preference could not be loaded." retry={()=>void flags.refetch()}/>:flags.data.expenseCharts&&<ExpenseCharts summary={finance.data} />}
         </>
       )}
       <div className="expense-actions">

@@ -1,0 +1,50 @@
+rule_files:
+  - alerts.yml
+evaluation_interval: 1m
+tests:
+  - interval: 1m
+    input_series:
+      - series: wedding_job_queue_depth{queue="reminders",status="dead_letter"}
+        values: '1+0x10'
+    alert_rule_test:
+      - eval_time: 3m
+        alertname: WeddingDeadLetter
+        exp_alerts:
+          - exp_labels:
+              queue: reminders
+              severity: warning
+            exp_annotations:
+              summary: A wedding job needs operator review
+              description: Diagnose provider or consent failures before retrying; a crash may have sent the message already.
+  - interval: 1m
+    input_series:
+      - series: wedding_notifications_last_hour{provider="mock",status="failed"}
+        values: '10+0x10'
+      - series: wedding_notifications_last_hour{provider="meta",status="sent"}
+        values: '10+0x10'
+      - series: wedding_notifications_last_hour{provider="meta",status="failed"}
+        values: '0+0x10'
+      - series: wedding_job_oldest_seconds{queue="reminders",status="pending"}
+        values: '0+0x10'
+    alert_rule_test:
+      - eval_time: 6m
+        alertname: WeddingMetaDeliveryFailures
+        exp_alerts: []
+      - eval_time: 6m
+        alertname: WeddingQueueStalled
+        exp_alerts: []
+  - interval: 1m
+    input_series:
+      - series: wedding_notifications_last_hour{provider="meta",status="failed"}
+        values: '2+0x10'
+      - series: wedding_notifications_last_hour{provider="meta",status="sent"}
+        values: '8+0x10'
+    alert_rule_test:
+      - eval_time: 6m
+        alertname: WeddingMetaDeliveryFailures
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+            exp_annotations:
+              summary: Meta reminder failure ratio exceeds five percent
+              description: Check approved template, webhook signatures and provider status. Mock sends are excluded.

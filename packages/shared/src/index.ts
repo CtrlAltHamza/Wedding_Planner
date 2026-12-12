@@ -312,3 +312,8 @@ export const budgetBatchSchema = z
     (value) => new Set(value.items.map((item) => item.category)).size === value.items.length,
     'Each category may appear once',
   );
+
+export const featureFlagNameSchema=z.enum(['expense_charts']);
+export const featureFlagSchema=z.object({enabled:z.boolean()}).strict();
+export const featureFlagsSchema=z.object({expenseCharts:z.boolean()}).strict();
+export type FeatureFlags=z.infer<typeof featureFlagsSchema>;
