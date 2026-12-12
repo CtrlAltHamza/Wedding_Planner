@@ -28,7 +28,7 @@ jobs:
           POSTGRES_PASSWORD: ci-only-password
         ports: ['5433:5432']
         options: >-
-          --health-cmd "pg_isready -U wedding_test -d wedding_test"
+          --health-cmd "pg_isready -h 127.0.0.1 -U wedding_test -d wedding_test"
           --health-interval 5s --health-timeout 3s --health-retries 20
     env:
       NODE_ENV: test
@@ -40,7 +40,7 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version-file: .nvmrc
-      - run: npm ci --no-fund
+      - run: npm install --no-fund
       - run: node scripts/pin-images.mjs
       - run: npm run format
       - name: Stabilize generated formatting
@@ -65,7 +65,13 @@ jobs:
       - name: Validate GitHub Actions workflows
         run: sh scripts/check-workflows.sh
       - run: npm run check
-      - run: npm audit --audit-level=high
+      - name: Prepare synthetic bilingual PDF visual review
+        run: |
+          node scripts/review-report.mjs
+          sudo apt-get update -qq
+          sudo apt-get install --yes --no-install-recommends poppler-utils
+          pdftoppm -f 1 -l 1 -singlefile -scale-to 1600 -png audit-review/report-layout.pdf audit-review/report-layout
+      - run: npm audit --audit-level=moderate
       - name: Build and start the complete stack
         run: |
           node scripts/setup-local.mjs
@@ -104,6 +110,7 @@ jobs:
             playwright-report/
             test-results/
             load-results.txt
+            audit-review/
           retention-days: 7
       - name: Record generated workflow edits for the maintainer
         run: node scripts/workflow-evidence.mjs

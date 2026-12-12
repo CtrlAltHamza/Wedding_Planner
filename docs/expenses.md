@@ -14,7 +14,7 @@ Expense DTOs derive paidMinor, outstandingMinor and status (unpaid, partial or p
 
 - `GET/POST /expenses`, `GET/PATCH/DELETE /expenses/{id}`: expense CRUD.
 - `GET/POST /expenses/{id}/payments`, `DELETE /expenses/{id}/payments/{paymentId}`: record or remove payments.
-- `GET /budgets`, `PUT /budgets/{category}`: read and set category budgets.
+- `GET /budgets`, `PUT /budgets/{category}`, `PUT /budgets`: read, set one category or atomically set a batch.
 - `GET /financial-summary`: chart-ready aggregates.
 - `POST /expenses/import.csv`, `GET /expenses/export.csv`: atomic CSV import and formula-safe export.
 - `GET/POST /expenses/{id}/receipts`, `GET/DELETE /expenses/{id}/receipts/{receiptId}`: receipt metadata, upload, download and removal.

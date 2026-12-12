@@ -26,7 +26,7 @@ jobs:
           POSTGRES_PASSWORD: ci-only-password
         ports: ['5433:5432']
         options: >-
-          --health-cmd "pg_isready -U wedding_test -d wedding_test"
+          --health-cmd "pg_isready -h 127.0.0.1 -U wedding_test -d wedding_test"
           --health-interval 5s --health-timeout 3s --health-retries 20
     env:
       NODE_ENV: test
@@ -66,10 +66,14 @@ jobs:
       - name: Validate GitHub Actions workflows
         run: sh scripts/check-workflows.sh
       - run: npm run check
+      - name: Prepare synthetic report artifact
+        run: node scripts/review-report.mjs
       - name: Upload test coverage when present
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: coverage
-          path: coverage/
+          path: |
+            coverage/
+            audit-review/
           if-no-files-found: ignore
           retention-days: 7

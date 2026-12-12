@@ -1,3 +1,4 @@
+import {readFileSync} from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
@@ -20,6 +21,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1
       !/^\d+\.\d+\.\d+$/.test(env.RELEASE_VERSION ?? '')
     )
       throw new Error('Invalid production release context');
+    if(JSON.parse(readFileSync('package.json','utf8')).version!==env.RELEASE_VERSION)throw new Error('The release tag must match the checked package version');
     const sha = execFileSync('git', ['rev-parse', 'refs/tags/v' + env.RELEASE_VERSION], {
       encoding: 'utf8',
     }).trim();

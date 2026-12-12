@@ -43,3 +43,27 @@ The recipient signs in with the matching verified email and submits the token to
 List responses contain `items`, `total`, `limit` and `offset`. Queries support limit (1–100, default 25), offset (0–100000), search (up to 120 characters), sort and direction (asc or desc). Name and createdAt are common sorts; events also support startsAt, and tasks support dueAt. Status filters apply to guest RSVP, task status and vendor category. Event guest lists filter by event RSVP. Invitations sort only by createdAt. Unsupported filter/sort combinations return 400.
 
 Money inputs use integer minor units, bounded by the PostgreSQL integer range. The API rejects floating amounts. Error responses contain a stable code, safe message and server-generated requestId; no database text, stack, raw input or credentials are included. HTTP 409 denotes uniqueness or business conflicts; 400 denotes invalid fields or references; 429 denotes a rate/account limit.
+
+## Finance, chat, reminders and reports
+
+All paths below are relative to /api/weddings/{weddingId}. Send a Bearer access token and use the wedding's current role.
+
+| Area | Routes and behavior | Details |
+| --- | --- | --- |
+| Expenses | /expenses CRUD, /financial-summary, /budgets, /budgets/{category} (PUT /budgets sets a batch) | [Integer amounts, revisions and budgets](expenses.md) |
+| Payments and receipts | /expenses/{id}/payments and /expenses/{id}/receipts | Private binary transfers; receipt upload limit 5 MiB |
+| Finance CSV | /expenses/import.csv and /expenses/export.csv | Atomic import; formula-safe exports |
+| Chat history | /events/{eventId}/messages | Stable cursor pagination; [Socket.IO contract](chat.md) |
+| Reminders | /events/{eventId}/reminder-preview, /reminders, /reminders/{id}/deliveries | [Scheduling, consent, providers and webhooks](reminders.md) |
+| Reports | POST/GET /reports, GET /reports/{id}, GET /reports/{id}/download | [Queued PDF/CSV and signed authenticated downloads](reports.md) |
+| Presentation flags | GET /flags, PUT /flags/expense_charts | Any member reads; owner sets exactly {enabled:boolean} |
+
+Example expense input: eventId, description, category and amountMinor: 100025 represent PKR 1,000.25 when the wedding currency is PKR. Supply expectedRevision on an inline update to reject stale changes with 409. Floating money values are invalid.
+
+The live OpenAPI document lists exact collection, preview, batch and download paths and shared input schemas. Socket.IO acknowledgements use their own documented envelope; do not assume REST response shapes for socket events.
+
+## Operational endpoints and hosting
+
+GET /healthz reports process liveness. GET /readyz checks application-role access to the migrated users table and returns 503 on failure. GET /metrics is operator-only, disabled without a separate secret, and uses Prometheus text format rather than the account access token. No operational endpoint exposes configuration values.
+
+Production browser JSON/auth calls use the Vercel /api origin. Chat and binary requests use the configured Render origin with Bearer authorization and credentials omitted. The middleware request proof is server-only and must never be added to browser code. See [deployment](deployment.md).

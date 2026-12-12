@@ -10,6 +10,8 @@ export function createDatabase(connectionString: string) {
     max: 10,
     connectionTimeoutMillis: 10_000,
     idleTimeoutMillis: 30_000,
+    statement_timeout:15_000,
+    idle_in_transaction_session_timeout:30_000,
   });
 }
 
