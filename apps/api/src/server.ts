@@ -1,3 +1,4 @@
+import { ExpenseService } from './services/expenses.js';
 import { CoreService } from './services/core.js';
 import { AuthorizationService } from './services/authorization.js';
 import { AuthService } from './services/auth.js';
@@ -23,6 +24,7 @@ try {
     authService,
     authorization,
     coreService: new CoreService(database, authorization, config),
+    expenses: new ExpenseService(authorization),
   });
   let queueWork: Promise<unknown> | undefined;
   const worker = setInterval(() => {

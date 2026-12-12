@@ -1,3 +1,5 @@
+import { expenseRouter } from './expenses.js';
+import type { ExpenseService } from './services/expenses.js';
 import { coreRouter } from './core.js';
 import { openApiDocument } from './openapi.js';
 import type { CoreService } from './services/core.js';
@@ -20,6 +22,7 @@ export interface AppDependencies {
   authService?: AuthService;
   authorization?: AuthorizationService;
   coreService?: CoreService;
+  expenses?: ExpenseService;
   database?: { query: (text: string) => Promise<unknown> };
   logger?: Logger;
 }
@@ -30,6 +33,7 @@ export function createApp({
   authService,
   authorization,
   coreService,
+  expenses,
   logger = createLogger(config.nodeEnv === 'test' ? 'silent' : 'info'),
 }: AppDependencies) {
   const app = express();
@@ -86,7 +90,7 @@ export function createApp({
         else callback(new ApiError(403, 'ORIGIN_DENIED', 'Origin is not allowed'));
       },
       methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-      allowedHeaders: ['Content-Type', 'Authorization', 'X-CSRF-Token'],
+      allowedHeaders: ['Content-Type', 'Authorization', 'X-CSRF-Token', 'X-Filename'],
       exposedHeaders: ['X-Request-Id'],
       maxAge: 600,
     }),
@@ -120,6 +124,7 @@ export function createApp({
   if (authService) app.use('/api/auth', authRouter(authService, config));
   if (authService && authorization)
     app.use('/api/weddings', membershipRouter(authService, authorization));
+  if(authService && authorization && expenses) app.use('/api/weddings',expenseRouter(authService,authorization,expenses));
   app.get('/api/openapi.json', (_req, res) => res.json(openApiDocument));
   if (authService && authorization && coreService)
     app.use('/api', coreRouter(authService, authorization, coreService));
