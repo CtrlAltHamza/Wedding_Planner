@@ -27,7 +27,7 @@ export class Metrics{
   let tags={method:methods.has(method)?method:'OTHER',route,status:String(status>=100&&status<=599?Math.trunc(status):500)},key=JSON.stringify(tags);
   if(!this.series.has(key)&&this.series.size>=250){tags={method:'OTHER',route:'overflow',status:'0'};key=JSON.stringify(tags);}
   let row=this.series.get(key);if(!row){row={tags,count:0,sum:0,buckets:limits.map(()=>0)};this.series.set(key,row);}
-  const duration=Number.isFinite(seconds)?Math.max(0,seconds):0;row.count++;row.sum+=duration;limits.forEach((limit,i)=>{if(duration<=limit)row.buckets[i]++;});
+  const duration=Number.isFinite(seconds)?Math.max(0,seconds):0;row.count++;row.sum+=duration;limits.forEach((limit,i)=>{if(duration<=limit)row.buckets[i]=(row.buckets[i]??0)+1;});
  }
  async render(database?:Database){
   const lines=['# HELP wedding_http_requests_total Completed HTTP requests.','# TYPE wedding_http_requests_total counter','# HELP wedding_http_request_duration_seconds HTTP response latency in seconds.','# TYPE wedding_http_request_duration_seconds histogram'];
