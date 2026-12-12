@@ -1,22 +1,9 @@
 import { useEffect, useState } from 'react';
+import {applyTheme,preferredTheme} from '../lib/theme';
 import { Icon } from './ui';
 export function ThemeToggle() {
-  const [dark, setDark] = useState(() => {
-    try {
-      const saved = localStorage.getItem('wedding-planner-theme');
-      return saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
-    } catch {
-      return false;
-    }
-  });
-  useEffect(() => {
-    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-    try {
-      localStorage.setItem('wedding-planner-theme', dark ? 'dark' : 'light');
-    } catch {
-      /* Theme preference is optional. */
-    }
-  }, [dark]);
+  const [dark,setDark]=useState(()=>preferredTheme()==='dark');
+  useEffect(()=>{applyTheme(dark?'dark':'light');},[dark]);
   return (
     <button
       type="button"
