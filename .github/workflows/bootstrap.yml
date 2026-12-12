@@ -43,6 +43,8 @@ jobs:
       - run: npm install --no-fund
       - run: node scripts/pin-images.mjs
       - run: npm run format
+      - name: Stabilize generated formatting
+        run: npm run format
       - name: Prepare isolated migration and application roles
         env:
           PGHOST: 127.0.0.1

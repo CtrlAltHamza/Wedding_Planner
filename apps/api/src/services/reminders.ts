@@ -42,7 +42,7 @@ export class ReminderService {
    if(!future.length||(d.scheduledAt&&future.length!==dates.length))throw new ApiError(400,'SCHEDULE_INVALID','Choose a future time before the event');
    const items=[];
    for(const date of future) {
-    const row=(await c.query("INSERT INTO reminders(wedding_id,event_id,created_by,scheduled_at,provider,template_name,template_version,template_language) VALUES($1,$2,$3,$4,$5,$6,'1',$7) RETURNING id,event_id,scheduled_at,provider,template_name,template_version,status,created_at",[weddingId,d.eventId,actorId,date,this.provider.name,this.config.metaTemplateName,this.config.metaTemplateLanguage])).rows[0]!;
+    const row=(await c.query("INSERT INTO reminders(wedding_id,event_id,created_by,scheduled_at,provider,template_name,template_version,template_language) VALUES($1,$2,$3,$4,$5,$6,'1',$7) RETURNING id,event_id,scheduled_at,provider,template_name,template_version,template_language,status,created_at",[weddingId,d.eventId,actorId,date,this.provider.name,this.config.metaTemplateName,this.config.metaTemplateLanguage])).rows[0]!;
     await this.audit(c,weddingId,actorId,'reminder.created',row.id,requestId);items.push(this.dto(row));
    }
    return {items,simulated:this.provider.name==='mock'};
@@ -54,7 +54,7 @@ export class ReminderService {
   return this.access.withRole(weddingId,actorId,'viewer',async c=>{
    const where=' FROM reminders WHERE wedding_id=$1 AND ($2::uuid IS NULL OR event_id=$2) AND ($3::text IS NULL OR status=$3)',values=[weddingId,p.eventId??null,p.status??null];
    const total=(await c.query<{total:number}>('SELECT count(*)::int AS total'+where,values)).rows[0]!.total;
-   const rows=(await c.query('SELECT id,event_id,scheduled_at,provider,template_name,template_version,status,created_at'+where+' ORDER BY created_at '+(p.direction==='asc'?'ASC':'DESC')+',id LIMIT $4 OFFSET $5',[...values,p.limit,p.offset])).rows;
+   const rows=(await c.query('SELECT id,event_id,scheduled_at,provider,template_name,template_version,template_language,status,created_at'+where+' ORDER BY created_at '+(p.direction==='asc'?'ASC':'DESC')+',id LIMIT $4 OFFSET $5',[...values,p.limit,p.offset])).rows;
    return {items:rows.map(r=>this.dto(r)),total,limit:p.limit,offset:p.offset,simulated:this.provider.name==='mock'};
   });
  }
