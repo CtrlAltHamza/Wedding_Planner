@@ -150,16 +150,59 @@ export class CoreService {
     }
     return result;
   }
-  async dashboard(weddingId:string,actorId:string) {
-    return this.access.withRole(weddingId,actorId,'viewer',async c=>{
-      const byStatus=(await c.query<{status:string;guests:number;people:number}>('SELECT rsvp_status AS status,count(*)::int AS guests,COALESCE(sum(party_size),0)::int AS people FROM guests WHERE wedding_id=$1 GROUP BY rsvp_status',[weddingId])).rows;
-      const consented=(await c.query<{n:number}>('SELECT count(*)::int AS n FROM guests WHERE wedding_id=$1 AND consent_given_at IS NOT NULL',[weddingId])).rows[0]!.n;
-      const tasks=(await c.query<{total:number;done:number}>("SELECT count(*)::int AS total,count(*) FILTER(WHERE status='done')::int AS done FROM tasks WHERE wedding_id=$1",[weddingId])).rows[0]!;
-      const nextTasks=(await c.query("SELECT * FROM tasks WHERE wedding_id=$1 AND status<>'done' ORDER BY due_at NULLS LAST,id LIMIT 5",[weddingId])).rows;
-      const events=(await c.query<{n:number}>('SELECT count(*)::int AS n FROM events WHERE wedding_id=$1',[weddingId])).rows[0]!.n;
-      const nextEvents=(await c.query('SELECT * FROM events WHERE wedding_id=$1 AND starts_at>=now() ORDER BY starts_at,id LIMIT 5',[weddingId])).rows;
-      const vendors=(await c.query<{n:number}>('SELECT count(*)::int AS n FROM vendors WHERE wedding_id=$1',[weddingId])).rows[0]!.n;
-      return {guests:{total:byStatus.reduce((n,row)=>n+row.guests,0),people:byStatus.reduce((n,row)=>n+row.people,0),consented,byStatus},tasks:{...tasks,upcoming:nextTasks.map(row=>this.dto(row))},events:{total:events,upcoming:nextEvents.map(row=>this.dto(row))},vendors:{total:vendors}};
+  async dashboard(weddingId: string, actorId: string) {
+    return this.access.withRole(weddingId, actorId, 'viewer', async (c) => {
+      const byStatus = (
+        await c.query<{ status: string; guests: number; people: number }>(
+          'SELECT rsvp_status AS status,count(*)::int AS guests,COALESCE(sum(party_size),0)::int AS people FROM guests WHERE wedding_id=$1 GROUP BY rsvp_status',
+          [weddingId],
+        )
+      ).rows;
+      const consented = (
+        await c.query<{ n: number }>(
+          'SELECT count(*)::int AS n FROM guests WHERE wedding_id=$1 AND consent_given_at IS NOT NULL',
+          [weddingId],
+        )
+      ).rows[0]!.n;
+      const tasks = (
+        await c.query<{ total: number; done: number }>(
+          "SELECT count(*)::int AS total,count(*) FILTER(WHERE status='done')::int AS done FROM tasks WHERE wedding_id=$1",
+          [weddingId],
+        )
+      ).rows[0]!;
+      const nextTasks = (
+        await c.query(
+          "SELECT * FROM tasks WHERE wedding_id=$1 AND status<>'done' ORDER BY due_at NULLS LAST,id LIMIT 5",
+          [weddingId],
+        )
+      ).rows;
+      const events = (
+        await c.query<{ n: number }>('SELECT count(*)::int AS n FROM events WHERE wedding_id=$1', [
+          weddingId,
+        ])
+      ).rows[0]!.n;
+      const nextEvents = (
+        await c.query(
+          'SELECT * FROM events WHERE wedding_id=$1 AND starts_at>=now() ORDER BY starts_at,id LIMIT 5',
+          [weddingId],
+        )
+      ).rows;
+      const vendors = (
+        await c.query<{ n: number }>('SELECT count(*)::int AS n FROM vendors WHERE wedding_id=$1', [
+          weddingId,
+        ])
+      ).rows[0]!.n;
+      return {
+        guests: {
+          total: byStatus.reduce((n, row) => n + row.guests, 0),
+          people: byStatus.reduce((n, row) => n + row.people, 0),
+          consented,
+          byStatus,
+        },
+        tasks: { ...tasks, upcoming: nextTasks.map((row) => this.dto(row)) },
+        events: { total: events, upcoming: nextEvents.map((row) => this.dto(row)) },
+        vendors: { total: vendors },
+      };
     });
   }
   async listWeddings(actorId: string, input: unknown) {

@@ -380,7 +380,11 @@ paths['/weddings/{weddingId}/reports/{id}/download']!.get!.parameters = [
     z.toJSONSchema(schemas.reportDownloadSchema, { io: 'input' }).properties ?? {},
   ).map(([name, schema]) => ({ name, in: 'query', required: true, schema })),
 ];
-operation('get','/weddings/{weddingId}/dashboard','Read complete wedding counts, RSVP totals and upcoming events/tasks');
+operation(
+  'get',
+  '/weddings/{weddingId}/dashboard',
+  'Read complete wedding counts, RSVP totals and upcoming events/tasks',
+);
 export const openApiDocument = {
   openapi: '3.1.0',
   info: {

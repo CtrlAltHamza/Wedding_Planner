@@ -224,6 +224,11 @@ export function coreRouter(auth: AuthService, access: AuthorizationService, core
       res.status(204).end();
     }),
   );
-  router.get('/weddings/:weddingId/dashboard',asyncHandler(async(req,res)=>{res.json(await core.dashboard(String(req.params.weddingId),res.locals.actor.userId));}));
+  router.get(
+    '/weddings/:weddingId/dashboard',
+    asyncHandler(async (req, res) => {
+      res.json(await core.dashboard(String(req.params.weddingId), res.locals.actor.userId));
+    }),
+  );
   return router;
 }

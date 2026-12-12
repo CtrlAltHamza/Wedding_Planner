@@ -111,13 +111,33 @@ describe.skipIf(!testUrl)('core domain API boundaries', () => {
   });
   afterAll(() => db.end());
   const base = () => '/api/weddings/' + f.wedding;
-  it('aggregates every guest beyond a table page and protects dashboard counts',async()=>{
-    for(let i=0;i<101;i++)await core.create('guests',f.wedding,f.owner,{name:'Synthetic guest '+i,phone:'+'+String(19995550000+i),partySize:2,rsvpStatus:i===0?'accepted':'pending'});
-    await core.create('tasks',f.wedding,f.owner,{title:'Synthetic task',status:'done'});
-    await core.create('vendors',f.wedding,f.owner,{name:'Synthetic vendor',category:'other'});
-    const response=await request(app).get('/api/weddings/'+f.wedding+'/dashboard').auth(f.viewerToken,{type:'bearer'});
-    expect(response.status).toBe(200);expect(response.body.guests).toMatchObject({total:101,people:202,consented:0});expect(response.body.tasks).toMatchObject({total:1,done:1});expect(response.body.vendors.total).toBe(1);
-    expect((await request(app).get(base()+'/dashboard').auth(f.outsiderToken,{type:'bearer'})).status).toBe(404);
+  it('aggregates every guest beyond a table page and protects dashboard counts', async () => {
+    for (let i = 0; i < 101; i++)
+      await core.create('guests', f.wedding, f.owner, {
+        name: 'Synthetic guest ' + i,
+        phone: '+' + String(19995550000 + i),
+        partySize: 2,
+        rsvpStatus: i === 0 ? 'accepted' : 'pending',
+      });
+    await core.create('tasks', f.wedding, f.owner, { title: 'Synthetic task', status: 'done' });
+    await core.create('vendors', f.wedding, f.owner, {
+      name: 'Synthetic vendor',
+      category: 'other',
+    });
+    const response = await request(app)
+      .get('/api/weddings/' + f.wedding + '/dashboard')
+      .auth(f.viewerToken, { type: 'bearer' });
+    expect(response.status).toBe(200);
+    expect(response.body.guests).toMatchObject({ total: 101, people: 202, consented: 0 });
+    expect(response.body.tasks).toMatchObject({ total: 1, done: 1 });
+    expect(response.body.vendors.total).toBe(1);
+    expect(
+      (
+        await request(app)
+          .get(base() + '/dashboard')
+          .auth(f.outsiderToken, { type: 'bearer' })
+      ).status,
+    ).toBe(404);
   });
   it('generates OpenAPI inputs from shared schemas and exposes correct path parameters', async () => {
     const r = await request(app).get('/api/openapi.json');

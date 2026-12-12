@@ -8,7 +8,14 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const add = useCallback((message: string, type: ToastType = 'info') => {
     const id = Date.now() + Math.random();
     setItems((old) => [...old.slice(-2), { id, message, type }]);
-    const timer=setTimeout(()=>{setItems(old=>old.filter(item=>item.id!==id));timers.current.delete(timer);},type==='error'?8000:5000);timers.current.add(timer);
+    const timer = setTimeout(
+      () => {
+        setItems((old) => old.filter((item) => item.id !== id));
+        timers.current.delete(timer);
+      },
+      type === 'error' ? 8000 : 5000,
+    );
+    timers.current.add(timer);
   }, []);
   useEffect(
     () => () => {
