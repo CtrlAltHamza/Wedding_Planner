@@ -4,6 +4,7 @@ import {account,wedding,navigate} from './helpers';
 test('WCAG 2.1 AA audit, responsive layouts and keyboard help',async({page},testInfo)=>{
  test.setTimeout(240000);
  await page.goto('/login');
+ await expect(page.getByLabel('Email address',{exact:true})).toBeVisible();
  const audit=async(name:string)=>{const result=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();await testInfo.attach(name+'-axe',{body:JSON.stringify(result,null,2),contentType:'application/json'});expect(result.violations,name+' accessibility violations').toEqual([]);await page.screenshot({path:testInfo.outputPath(name+'.png'),fullPage:true});};
  await audit('login');
  await account(page);await wedding(page);
