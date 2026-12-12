@@ -2,8 +2,8 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {deploymentInputs,providerRequest,waitForDeployment} from './provider-deploy.mjs';
 const env={GITHUB_SHA:'a'.repeat(40),GITHUB_REPOSITORY_ID:'1493103986',RENDER_API_KEY:'synthetic-render',RENDER_SERVICE_ID:'srv-example',RENDER_API_ORIGIN:'https://wedding-api.onrender.com',VERCEL_TOKEN:'synthetic-vercel',VERCEL_PROJECT_ID:'prj_example',PROXY_SHARED_SECRET:'b'.repeat(64)};
-test('deployment pins both providers to the checked commit and keeps the proxy secret out of build env',()=>{
- const value=deploymentInputs(env);assert.equal(value.vercel.gitSource.sha,env.GITHUB_SHA);assert.equal(value.image,'ghcr.io/ctrlalthamza/wedding-planner-api:sha-'+env.GITHUB_SHA);assert.equal(value.vercel.env.PROXY_SHARED_SECRET,env.PROXY_SHARED_SECRET);assert.equal(value.vercel.buildEnv.PROXY_SHARED_SECRET,undefined);
+test('deployment pins both providers to the checked commit and keeps secrets out of its metadata',()=>{
+ const value=deploymentInputs(env);assert.equal(value.vercel.gitSource.sha,env.GITHUB_SHA);assert.equal(value.image,'ghcr.io/ctrlalthamza/wedding-planner-api:sha-'+env.GITHUB_SHA);assert.equal(value.vercel.env,undefined);assert.equal(JSON.stringify(value.vercel).includes(env.PROXY_SHARED_SECRET),false);
  for(const entry of [{GITHUB_SHA:'main'},{RENDER_API_ORIGIN:'https://evil.test'},{VERCEL_PROJECT_ID:'prj_x/escape'},{PROXY_SHARED_SECRET:''}])assert.throws(()=>deploymentInputs({...env,...entry}));
 });
 test('provider requests use fixed origins and never expose provider response text',async()=>{

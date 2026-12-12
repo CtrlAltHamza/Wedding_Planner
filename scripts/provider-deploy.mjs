@@ -8,7 +8,7 @@ export function deploymentInputs(env){
  if(!/^[a-f0-9]{40}$/.test(env.GITHUB_SHA)||!/^\d+$/.test(env.GITHUB_REPOSITORY_ID)||!/^srv-[a-z0-9]+$/.test(env.RENDER_SERVICE_ID)||!/^prj_[A-Za-z0-9]+$/.test(env.VERCEL_PROJECT_ID)||!/^([a-f0-9]{64})$/i.test(env.PROXY_SHARED_SECRET))throw new Error('Invalid deployment configuration');
  if(env.VERCEL_TEAM_ID&&!/^team_[A-Za-z0-9]+$/.test(env.VERCEL_TEAM_ID))throw new Error('Invalid Vercel team');
  const origin=renderOrigin(env.RENDER_API_ORIGIN);
- return {origin, image:'ghcr.io/ctrlalthamza/wedding-planner-api:sha-'+env.GITHUB_SHA, vercel:{name:'wedding-planner',project:env.VERCEL_PROJECT_ID,target:'production',gitSource:{type:'github',repoId:Number(env.GITHUB_REPOSITORY_ID),ref:'main',sha:env.GITHUB_SHA},env:{RENDER_API_ORIGIN:origin,PROXY_SHARED_SECRET:env.PROXY_SHARED_SECRET},buildEnv:{RENDER_API_ORIGIN:origin},projectSettings:{nodeVersion:'24.x'}}};
+ return {origin, image:'ghcr.io/ctrlalthamza/wedding-planner-api:sha-'+env.GITHUB_SHA, vercel:{name:'wedding-planner',project:env.VERCEL_PROJECT_ID,target:'production',gitSource:{type:'github',repoId:Number(env.GITHUB_REPOSITORY_ID),ref:'main',sha:env.GITHUB_SHA},projectSettings:{nodeVersion:'24.x'}}};
 }
 export async function providerRequest(provider,path,token,{body,fetcher=fetch}={}){
  const host=provider==='render'?'https://api.render.com':provider==='vercel'?'https://api.vercel.com':null;
@@ -32,9 +32,13 @@ if(process.argv[1]&&fileURLToPath(import.meta.url)===resolve(process.argv[1])){
  const health=await fetch(config.origin+'/readyz',{redirect:'error',signal:AbortSignal.timeout(15000)});if(!health.ok)throw new Error('API readiness failed');
  console.log('API is ready. Deploying the same commit to Vercel.');
  const query=env.VERCEL_TEAM_ID?'?teamId='+encodeURIComponent(env.VERCEL_TEAM_ID):'';
+ for(const [key,value] of Object.entries({RENDER_API_ORIGIN:config.origin,PROXY_SHARED_SECRET:env.PROXY_SHARED_SECRET})){
+ const result=await providerRequest('vercel','/v10/projects/'+env.VERCEL_PROJECT_ID+'/env'+(query?query+'&':'?')+'upsert=true',env.VERCEL_TOKEN,{body:{key,value,type:'encrypted',target:['production']}});
+ if(result.failed?.length)throw new Error('Vercel environment configuration failed');
+ }
  const web=await providerRequest('vercel','/v13/deployments'+query,env.VERCEL_TOKEN,{body:config.vercel});
  if(!/^dpl_[A-Za-z0-9]+$/.test(web.id??''))throw new Error('Invalid Vercel deployment ID');
- await waitForDeployment(()=>providerRequest('vercel','/v13/deployments/'+web.id+query,env.VERCEL_TOKEN),r=>r.readyState,'READY',['ERROR','CANCELED']);
+ await waitForDeployment(()=>providerRequest('vercel','/v13/deployments/'+web.id+query,env.VERCEL_TOKEN),r=>r.readyState==='READY'&&r.readySubstate==='PROMOTED'?'PROMOTED':r.readyState,'PROMOTED',['ERROR','CANCELED']);
  console.log('Render and Vercel deployments completed.');
  if(env.GITHUB_STEP_SUMMARY)appendFileSync(env.GITHUB_STEP_SUMMARY,'Verified commit deployed to Render and Vercel: `'+env.GITHUB_SHA+'`\n');
  }catch(error){console.error(error instanceof Error?error.message:'Deployment failed');process.exitCode=1;}

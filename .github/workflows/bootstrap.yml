@@ -34,7 +34,7 @@ jobs:
       NODE_ENV: test
       DATABASE_URL: postgres://wedding_app:ci-app-password@127.0.0.1:5433/wedding_test
       TEST_DATABASE_URL: postgres://wedding_app:ci-app-password@127.0.0.1:5433/wedding_test
-      MIGRATION_DATABASE_URL: postgres://wedding_app:ci-app-password@127.0.0.1:5433/wedding_test
+      MIGRATION_DATABASE_URL: postgres://wedding_migrator:ci-migration-password@127.0.0.1:5433/wedding_test
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
