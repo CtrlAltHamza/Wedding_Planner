@@ -173,19 +173,48 @@ export const invitationSchema = z
   .strict();
 export const invitationAcceptSchema = z.object({ token: secretTokenSchema }).strict();
 
-const expenseFields=z.object({
- eventId:uuidSchema,vendorId:uuidSchema.nullable(),description:text(240),
- amountMinor:z.number().int().min(1).max(2147483647),
- currency:z.string().regex(/^[A-Z]{3}$/),category:categorySchema,incurredOn:z.iso.date(),
-}).strict();
-export const expenseCreateSchema=expenseFields.extend({vendorId:expenseFields.shape.vendorId.default(null),currency:expenseFields.shape.currency.optional(),incurredOn:expenseFields.shape.incurredOn.optional()});
-export const expensePatchSchema=expenseFields.partial().refine(nonempty,'Provide at least one field');
-export const expenseListSchema=paginationSchema.extend({
- sort:z.enum(['createdAt','description','amountMinor','incurredOn']).default('incurredOn'),
- eventId:uuidSchema.optional(),category:categorySchema.optional(),status:z.enum(['unpaid','partial','paid']).optional(),
+const expenseFields = z
+  .object({
+    eventId: uuidSchema,
+    vendorId: uuidSchema.nullable(),
+    description: text(240),
+    amountMinor: z.number().int().min(1).max(2147483647),
+    currency: z.string().regex(/^[A-Z]{3}$/),
+    category: categorySchema,
+    incurredOn: z.iso.date(),
+  })
+  .strict();
+export const expenseCreateSchema = expenseFields.extend({
+  vendorId: expenseFields.shape.vendorId.default(null),
+  currency: expenseFields.shape.currency.optional(),
+  incurredOn: expenseFields.shape.incurredOn.optional(),
 });
-export const paymentSchema=z.object({amountMinor:z.number().int().min(1).max(2147483647),paidAt:z.iso.datetime({offset:true}).optional(),reference:z.string().trim().max(120).default('')}).strict();
-export const budgetSchema=z.object({amountMinor:minor}).strict();
-export const receiptMetadataSchema=z.object({filename:z.string().min(1).max(120).regex(/^[a-zA-Z0-9][a-zA-Z0-9 ._-]*$/),mediaType:z.enum(['image/png','image/jpeg','application/pdf'])}).strict();
+export const expensePatchSchema = expenseFields
+  .partial()
+  .refine(nonempty, 'Provide at least one field');
+export const expenseListSchema = paginationSchema.extend({
+  sort: z.enum(['createdAt', 'description', 'amountMinor', 'incurredOn']).default('incurredOn'),
+  eventId: uuidSchema.optional(),
+  category: categorySchema.optional(),
+  status: z.enum(['unpaid', 'partial', 'paid']).optional(),
+});
+export const paymentSchema = z
+  .object({
+    amountMinor: z.number().int().min(1).max(2147483647),
+    paidAt: z.iso.datetime({ offset: true }).optional(),
+    reference: z.string().trim().max(120).default(''),
+  })
+  .strict();
+export const budgetSchema = z.object({ amountMinor: minor }).strict();
+export const receiptMetadataSchema = z
+  .object({
+    filename: z
+      .string()
+      .min(1)
+      .max(120)
+      .regex(/^[a-zA-Z0-9][a-zA-Z0-9 ._-]*$/),
+    mediaType: z.enum(['image/png', 'image/jpeg', 'application/pdf']),
+  })
+  .strict();
 
-export const financePageSchema=paginationSchema.pick({limit:true,offset:true});
+export const financePageSchema = paginationSchema.pick({ limit: true, offset: true });

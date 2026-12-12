@@ -124,7 +124,8 @@ export function createApp({
   if (authService) app.use('/api/auth', authRouter(authService, config));
   if (authService && authorization)
     app.use('/api/weddings', membershipRouter(authService, authorization));
-  if(authService && authorization && expenses) app.use('/api/weddings',expenseRouter(authService,authorization,expenses));
+  if (authService && authorization && expenses)
+    app.use('/api/weddings', expenseRouter(authService, authorization, expenses));
   app.get('/api/openapi.json', (_req, res) => res.json(openApiDocument));
   if (authService && authorization && coreService)
     app.use('/api', coreRouter(authService, authorization, coreService));

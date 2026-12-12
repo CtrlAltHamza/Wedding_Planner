@@ -2,7 +2,12 @@ import { z } from 'zod';
 import * as schemas from '@wedding-planner/shared';
 
 const inputs = {
-  ExpenseList:schemas.expenseListSchema,ExpenseCreate:schemas.expenseCreateSchema,ExpensePatch:schemas.expensePatchSchema,Payment:schemas.paymentSchema,Budget:schemas.budgetSchema,ReceiptMetadata:schemas.receiptMetadataSchema,
+  ExpenseList: schemas.expenseListSchema,
+  ExpenseCreate: schemas.expenseCreateSchema,
+  ExpensePatch: schemas.expensePatchSchema,
+  Payment: schemas.paymentSchema,
+  Budget: schemas.budgetSchema,
+  ReceiptMetadata: schemas.receiptMetadataSchema,
   Signup: schemas.signupSchema,
   Login: schemas.loginSchema,
   Verification: schemas.verificationSchema,
@@ -185,40 +190,127 @@ operation(
   'InvitationAccept',
 );
 
-operation('get','/weddings/{weddingId}/expenses','List expenses; sort by incurredOn, createdAt, description or amountMinor; filter by category, eventId and payment status');
-operation('post','/weddings/{weddingId}/expenses','Create an integer-minor-unit expense','ExpenseCreate',{status:201});
-operation('get','/weddings/{weddingId}/expenses/{id}','Read expense with derived payment status');
-operation('patch','/weddings/{weddingId}/expenses/{id}','Update expense (editor or owner)','ExpensePatch');
-operation('delete','/weddings/{weddingId}/expenses/{id}','Delete expense and payments',undefined,{status:204});
-operation('get','/weddings/{weddingId}/expenses/{id}/payments','List payments');
-operation('post','/weddings/{weddingId}/expenses/{id}/payments','Record payment within expense total','Payment',{status:201});
-operation('delete','/weddings/{weddingId}/expenses/{id}/payments/{paymentId}','Remove payment',undefined,{status:204});
-operation('get','/weddings/{weddingId}/budgets','List category budgets');
-operation('put','/weddings/{weddingId}/budgets/{category}','Set category budget','Budget');
+operation(
+  'get',
+  '/weddings/{weddingId}/expenses',
+  'List expenses; sort by incurredOn, createdAt, description or amountMinor; filter by category, eventId and payment status',
+);
+operation(
+  'post',
+  '/weddings/{weddingId}/expenses',
+  'Create an integer-minor-unit expense',
+  'ExpenseCreate',
+  { status: 201 },
+);
+operation('get', '/weddings/{weddingId}/expenses/{id}', 'Read expense with derived payment status');
+operation(
+  'patch',
+  '/weddings/{weddingId}/expenses/{id}',
+  'Update expense (editor or owner)',
+  'ExpensePatch',
+);
+operation(
+  'delete',
+  '/weddings/{weddingId}/expenses/{id}',
+  'Delete expense and payments',
+  undefined,
+  { status: 204 },
+);
+operation('get', '/weddings/{weddingId}/expenses/{id}/payments', 'List payments');
+operation(
+  'post',
+  '/weddings/{weddingId}/expenses/{id}/payments',
+  'Record payment within expense total',
+  'Payment',
+  { status: 201 },
+);
+operation(
+  'delete',
+  '/weddings/{weddingId}/expenses/{id}/payments/{paymentId}',
+  'Remove payment',
+  undefined,
+  { status: 204 },
+);
+operation('get', '/weddings/{weddingId}/budgets', 'List category budgets');
+operation('put', '/weddings/{weddingId}/budgets/{category}', 'Set category budget', 'Budget');
 paths['/weddings/{weddingId}/budgets/{category}']!.put!.parameters = [
- {name:'weddingId',in:'path',required:true,schema:{type:'string',format:'uuid'}},
- {name:'category',in:'path',required:true,schema:z.toJSONSchema(schemas.categorySchema)},
+  { name: 'weddingId', in: 'path', required: true, schema: { type: 'string', format: 'uuid' } },
+  { name: 'category', in: 'path', required: true, schema: z.toJSONSchema(schemas.categorySchema) },
 ];
-operation('get','/weddings/{weddingId}/financial-summary','Read budget, commitments, payments, category totals and daily timeline');
-operation('get','/weddings/{weddingId}/expenses/export.csv','Download formula-safe CSV (up to 10000 rows)');
-operation('post','/weddings/{weddingId}/expenses/import.csv','Atomic CSV import; UTF-8, 256 KiB, 500 rows',undefined,{status:201});
-paths['/weddings/{weddingId}/expenses/import.csv']!.post!.requestBody={required:true,content:{'text/csv':{schema:{type:'string'}}}};
-operation('get','/weddings/{weddingId}/expenses/{id}/receipts','List receipt metadata');
-operation('post','/weddings/{weddingId}/expenses/{id}/receipts','Upload JPEG, PNG or PDF; 5 MiB maximum; X-Filename required',undefined,{status:201});
-paths['/weddings/{weddingId}/expenses/{id}/receipts']!.post!.requestBody={required:true,content:Object.fromEntries(['image/png','image/jpeg','application/pdf'].map(type=>[type,{schema:{type:'string',format:'binary'}}]))};
-operation('get','/weddings/{weddingId}/expenses/{id}/receipts/{receiptId}','Download receipt as a private attachment');
-operation('delete','/weddings/{weddingId}/expenses/{id}/receipts/{receiptId}','Delete receipt',undefined,{status:204});
+operation(
+  'get',
+  '/weddings/{weddingId}/financial-summary',
+  'Read budget, commitments, payments, category totals and daily timeline',
+);
+operation(
+  'get',
+  '/weddings/{weddingId}/expenses/export.csv',
+  'Download formula-safe CSV (up to 10000 rows)',
+);
+operation(
+  'post',
+  '/weddings/{weddingId}/expenses/import.csv',
+  'Atomic CSV import; UTF-8, 256 KiB, 500 rows',
+  undefined,
+  { status: 201 },
+);
+paths['/weddings/{weddingId}/expenses/import.csv']!.post!.requestBody = {
+  required: true,
+  content: { 'text/csv': { schema: { type: 'string' } } },
+};
+operation('get', '/weddings/{weddingId}/expenses/{id}/receipts', 'List receipt metadata');
+operation(
+  'post',
+  '/weddings/{weddingId}/expenses/{id}/receipts',
+  'Upload JPEG, PNG or PDF; 5 MiB maximum; X-Filename required',
+  undefined,
+  { status: 201 },
+);
+paths['/weddings/{weddingId}/expenses/{id}/receipts']!.post!.requestBody = {
+  required: true,
+  content: Object.fromEntries(
+    ['image/png', 'image/jpeg', 'application/pdf'].map((type) => [
+      type,
+      { schema: { type: 'string', format: 'binary' } },
+    ]),
+  ),
+};
+operation(
+  'get',
+  '/weddings/{weddingId}/expenses/{id}/receipts/{receiptId}',
+  'Download receipt as a private attachment',
+);
+operation(
+  'delete',
+  '/weddings/{weddingId}/expenses/{id}/receipts/{receiptId}',
+  'Delete receipt',
+  undefined,
+  { status: 204 },
+);
 
-paths['/weddings/{weddingId}/expenses']!.get!.parameters=[
- {name:'weddingId',in:'path',required:true,schema:{type:'string',format:'uuid'}},
- ...Object.entries(z.toJSONSchema(schemas.expenseListSchema,{io:'input'}).properties??{}).map(([name,schema])=>({name,in:'query',schema})),
+paths['/weddings/{weddingId}/expenses']!.get!.parameters = [
+  { name: 'weddingId', in: 'path', required: true, schema: { type: 'string', format: 'uuid' } },
+  ...Object.entries(
+    z.toJSONSchema(schemas.expenseListSchema, { io: 'input' }).properties ?? {},
+  ).map(([name, schema]) => ({ name, in: 'query', schema })),
 ];
-for(const path of ['/weddings/{weddingId}/expenses/{id}/payments','/weddings/{weddingId}/expenses/{id}/receipts']) {
- const op=paths[path]!.get!;
- op.parameters=[...(op.parameters as unknown[]),...Object.entries(z.toJSONSchema(schemas.financePageSchema,{io:'input'}).properties??{}).map(([name,schema])=>({name,in:'query',schema}))];
+for (const path of [
+  '/weddings/{weddingId}/expenses/{id}/payments',
+  '/weddings/{weddingId}/expenses/{id}/receipts',
+]) {
+  const op = paths[path]!.get!;
+  op.parameters = [
+    ...(op.parameters as unknown[]),
+    ...Object.entries(
+      z.toJSONSchema(schemas.financePageSchema, { io: 'input' }).properties ?? {},
+    ).map(([name, schema]) => ({ name, in: 'query', schema })),
+  ];
 }
-const upload=paths['/weddings/{weddingId}/expenses/{id}/receipts']!.post!;
-upload.parameters=[...(upload.parameters as unknown[]),{name:'X-Filename',in:'header',required:true,schema:{type:'string',maxLength:120}}];
+const upload = paths['/weddings/{weddingId}/expenses/{id}/receipts']!.post!;
+upload.parameters = [
+  ...(upload.parameters as unknown[]),
+  { name: 'X-Filename', in: 'header', required: true, schema: { type: 'string', maxLength: 120 } },
+];
 export const openApiDocument = {
   openapi: '3.1.0',
   info: {
