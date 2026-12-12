@@ -28,7 +28,7 @@
     "test:watch": "vitest",
     "check:foundation": "node --test scripts/foundation.test.mjs",
     "check": "npm run check:foundation && npm run lint && npm run format:check && npm run typecheck && npm test && npm run build",
-    "pretest": "npm run build --workspace @wedding-planner/shared"
+    "pretest": "npm run build --workspace @wedding-planner/shared && npm run font:prepare --workspace @wedding-planner/api"
   },
   "devDependencies": {
     "@eslint/js": "9.39.5",

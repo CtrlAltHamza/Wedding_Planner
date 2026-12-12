@@ -16,3 +16,6 @@ tmp/
 *.pem
 *.key
 
+
+# Reproducible report font, fetched and verified during build.
+apps/api/assets/fonts/*.ttf

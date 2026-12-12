@@ -1,3 +1,5 @@
+import { reportRouter } from './reports.js';
+import type { ReportService } from './services/reports.js';
 import { reminderRouter, metaWebhookRouter } from './reminders.js';
 import type { ReminderService } from './services/reminders.js';
 import { chatRouter } from './chat.js';
@@ -29,6 +31,7 @@ export interface AppDependencies {
   expenses?: ExpenseService;
   chat?: ChatService;
   reminders?: ReminderService;
+  reports?: ReportService;
   database?: { query: (text: string) => Promise<unknown> };
   logger?: Logger;
 }
@@ -42,6 +45,7 @@ export function createApp({
   expenses,
   chat,
   reminders,
+  reports,
   logger = createLogger(config.nodeEnv === 'test' ? 'silent' : 'info'),
 }: AppDependencies) {
   const app = express();
@@ -140,6 +144,7 @@ export function createApp({
     app.use('/api/weddings', chatRouter(authService, authorization, chat));
   if (authService && authorization && reminders)
     app.use('/api/weddings', reminderRouter(authService, authorization, reminders));
+  if(authService && authorization && reports) app.use('/api/weddings',reportRouter(authService,authorization,reports));
   app.get('/api/openapi.json', (_req, res) => res.json(openApiDocument));
   if (authService && authorization && coreService)
     app.use('/api', coreRouter(authService, authorization, coreService));

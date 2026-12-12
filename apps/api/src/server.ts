@@ -1,3 +1,4 @@
+import { ReportService } from './services/reports.js';
 import { schedule } from 'node-cron';
 import { ReminderService } from './services/reminders.js';
 import { createNotificationProvider } from './services/notification-provider.js';
@@ -33,6 +34,7 @@ try {
     config,
     createNotificationProvider(config),
   );
+  const reports = new ReportService(database,authorization,config);
   const app = createApp({
     config,
     database,
@@ -43,6 +45,7 @@ try {
     expenses: new ExpenseService(authorization),
     chat,
     reminders,
+    reports,
   });
   let queueWork: Promise<unknown> | undefined;
   const worker = setInterval(() => {
@@ -72,6 +75,8 @@ try {
     },
     { noOverlap: true },
   );
+  let reportWork:Promise<unknown>|undefined;
+  const reportTask=schedule('*/5 * * * * *',async()=>{if(reportWork)return;reportWork=reports.tick().catch(()=>logger.error({event:'report_worker_failed'})).finally(()=>{reportWork=undefined;});await reportWork;},{noOverlap:true});
   let stopping = false;
   const server = app.listen(config.port, '0.0.0.0', () =>
     logger.info({ event: 'server_started', port: config.port }),
@@ -85,9 +90,10 @@ try {
     stopping = true;
     clearInterval(worker);
     void reminderTask.stop();
+    void reportTask.stop();
     realtime?.disconnectAll();
     logger.fatal({ event: 'server_listen_failed' });
-    void Promise.all([queueWork, notificationWork])
+    void Promise.all([queueWork, notificationWork,reportWork])
       .then(() => database.end())
       .then(
         () => {
@@ -104,11 +110,12 @@ try {
       stopping = true;
       clearInterval(worker);
       void reminderTask.stop();
+    void reportTask.stop();
       realtime?.disconnectAll();
       logger.info({ event: 'server_stopping' });
       const deadline = setTimeout(() => process.exit(1), 10_000).unref();
       server.close(() => {
-        void Promise.all([queueWork, notificationWork])
+        void Promise.all([queueWork, notificationWork,reportWork])
           .then(() => database.end())
           .then(
             () => {

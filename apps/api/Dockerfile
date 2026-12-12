@@ -26,6 +26,7 @@ RUN npm ci --omit=dev --no-fund && npm cache clean --force \
     && rm -f /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack /usr/local/bin/yarn /usr/local/bin/yarnpkg
 COPY --from=build --chown=node:node /app/packages/shared/dist packages/shared/dist
 COPY --from=build --chown=node:node /app/apps/api/dist apps/api/dist
+COPY --from=build --chown=node:node /app/apps/api/assets apps/api/assets
 USER node
 WORKDIR /app/apps/api
 EXPOSE 3000

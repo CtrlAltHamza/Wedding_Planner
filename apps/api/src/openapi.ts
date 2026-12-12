@@ -2,6 +2,7 @@ import { z } from 'zod';
 import * as schemas from '@wedding-planner/shared';
 
 const inputs = {
+  ReportCreate:schemas.reportCreateSchema,ReportList:schemas.reportListSchema,ReportDownload:schemas.reportDownloadSchema,
   ReminderCreate: schemas.reminderCreateSchema,
   ReminderList: schemas.reminderListSchema,
   NotificationList: schemas.notificationListSchema,
@@ -352,6 +353,15 @@ operation(
   '/weddings/{weddingId}/reminders/{id}/deliveries',
   'Read per-guest delivery and retry status',
 );
+
+operation('get','/weddings/{weddingId}/reports','List your queued reports');
+operation('post','/weddings/{weddingId}/reports','Queue encrypted PDF or CSV report','ReportCreate',{status:202});
+operation('get','/weddings/{weddingId}/reports/{id}','Read status and generate a five-minute download link');
+operation('get','/weddings/{weddingId}/reports/{id}/download','Download with signature, expiry and current Bearer membership');
+paths['/weddings/{weddingId}/reports/{id}/download']!.get!.parameters=[
+ ...(paths['/weddings/{weddingId}/reports/{id}/download']!.get!.parameters as unknown[]),
+ ...Object.entries(z.toJSONSchema(schemas.reportDownloadSchema,{io:'input'}).properties??{}).map(([name,schema])=>({name,in:'query',required:true,schema})),
+];
 export const openApiDocument = {
   openapi: '3.1.0',
   info: {
