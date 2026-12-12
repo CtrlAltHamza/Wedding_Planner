@@ -1,3 +1,5 @@
+import { RealtimeChat } from './chat.js';
+import { ChatService } from './services/chat.js';
 import { ExpenseService } from './services/expenses.js';
 import { CoreService } from './services/core.js';
 import { AuthorizationService } from './services/authorization.js';
@@ -15,8 +17,10 @@ try {
   database.on('error', (error) =>
     logger.error({ event: 'database_connection_failed', code: safeErrorCode(error) }),
   );
-  const authService = await AuthService.create(database, config, createEmailSender(config));
-  const authorization = new AuthorizationService(database);
+  let realtime: RealtimeChat | undefined;
+  const authService = await AuthService.create(database, config, createEmailSender(config), {onSessionRevoked: id=>realtime?.revokeSession(id)});
+  const authorization = new AuthorizationService(database,(wedding,user)=>realtime?.revokeMembership(wedding,user));
+  const chat = new ChatService(authorization);
   const app = createApp({
     config,
     database,
@@ -25,6 +29,7 @@ try {
     authorization,
     coreService: new CoreService(database, authorization, config),
     expenses: new ExpenseService(authorization),
+    chat,
   });
   let queueWork: Promise<unknown> | undefined;
   const worker = setInterval(() => {
@@ -40,6 +45,7 @@ try {
   const server = app.listen(config.port, '0.0.0.0', () =>
     logger.info({ event: 'server_started', port: config.port }),
   );
+  realtime = new RealtimeChat(server,authService,chat,config);
   server.requestTimeout = 30_000;
   server.headersTimeout = 15_000;
   server.keepAliveTimeout = 5_000;
@@ -47,6 +53,7 @@ try {
     if (stopping) return;
     stopping = true;
     clearInterval(worker);
+    realtime?.disconnectAll();
     logger.fatal({ event: 'server_listen_failed' });
     void Promise.resolve(queueWork)
       .then(() => database.end())
@@ -63,10 +70,12 @@ try {
     process.once(signal, () => {
       if (stopping) return;
       stopping = true;
+      clearInterval(worker);
+      realtime?.disconnectAll();
       logger.info({ event: 'server_stopping' });
       const deadline = setTimeout(() => process.exit(1), 10_000).unref();
       server.close(() => {
-        void database.end().then(
+        void Promise.resolve(queueWork).then(()=>database.end()).then(
           () => {
             clearTimeout(deadline);
             process.exit(0);

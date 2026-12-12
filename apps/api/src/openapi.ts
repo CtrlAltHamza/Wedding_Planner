@@ -2,6 +2,7 @@ import { z } from 'zod';
 import * as schemas from '@wedding-planner/shared';
 
 const inputs = {
+  ChatRoom:schemas.chatRoomSchema,ChatMessage:schemas.chatMessageSchema,ChatTyping:schemas.chatTypingSchema,ChatHistory:schemas.chatHistorySchema,
   ExpenseList: schemas.expenseListSchema,
   ExpenseCreate: schemas.expenseCreateSchema,
   ExpensePatch: schemas.expensePatchSchema,
@@ -310,6 +311,12 @@ const upload = paths['/weddings/{weddingId}/expenses/{id}/receipts']!.post!;
 upload.parameters = [
   ...(upload.parameters as unknown[]),
   { name: 'X-Filename', in: 'header', required: true, schema: { type: 'string', maxLength: 120 } },
+];
+
+operation('get','/weddings/{weddingId}/events/{eventId}/messages','Read persisted event chat; limit 1–100 and opaque cursor for older messages');
+paths['/weddings/{weddingId}/events/{eventId}/messages']!.get!.parameters=[
+ ...(paths['/weddings/{weddingId}/events/{eventId}/messages']!.get!.parameters as unknown[]),
+ ...Object.entries(z.toJSONSchema(schemas.chatHistorySchema,{io:'input'}).properties??{}).map(([name,schema])=>({name,in:'query',schema})),
 ];
 export const openApiDocument = {
   openapi: '3.1.0',

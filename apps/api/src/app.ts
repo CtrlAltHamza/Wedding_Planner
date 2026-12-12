@@ -1,3 +1,5 @@
+import { chatRouter } from './chat.js';
+import type { ChatService } from './services/chat.js';
 import { expenseRouter } from './expenses.js';
 import type { ExpenseService } from './services/expenses.js';
 import { coreRouter } from './core.js';
@@ -23,6 +25,7 @@ export interface AppDependencies {
   authorization?: AuthorizationService;
   coreService?: CoreService;
   expenses?: ExpenseService;
+  chat?: ChatService;
   database?: { query: (text: string) => Promise<unknown> };
   logger?: Logger;
 }
@@ -34,6 +37,7 @@ export function createApp({
   authorization,
   coreService,
   expenses,
+  chat,
   logger = createLogger(config.nodeEnv === 'test' ? 'silent' : 'info'),
 }: AppDependencies) {
   const app = express();
@@ -126,6 +130,7 @@ export function createApp({
     app.use('/api/weddings', membershipRouter(authService, authorization));
   if (authService && authorization && expenses)
     app.use('/api/weddings', expenseRouter(authService, authorization, expenses));
+  if(authService && authorization && chat) app.use('/api/weddings',chatRouter(authService,authorization,chat));
   app.get('/api/openapi.json', (_req, res) => res.json(openApiDocument));
   if (authService && authorization && coreService)
     app.use('/api', coreRouter(authService, authorization, coreService));

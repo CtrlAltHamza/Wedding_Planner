@@ -218,3 +218,10 @@ export const receiptMetadataSchema = z
   .strict();
 
 export const financePageSchema = paginationSchema.pick({ limit: true, offset: true });
+
+export const chatRoomSchema=z.object({weddingId:uuidSchema,eventId:uuidSchema}).strict();
+export const chatBodySchema=z.string().min(1).max(4000).transform(value=>value.normalize('NFC').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g,'').trim()).pipe(z.string().min(1).max(4000));
+export const chatMessageSchema=chatRoomSchema.extend({clientMessageId:uuidSchema,body:chatBodySchema});
+export const chatTypingSchema=chatRoomSchema.extend({typing:z.boolean()});
+export const chatHistorySchema=z.object({limit:z.coerce.number().int().min(1).max(100).default(50),cursor:z.string().regex(/^[A-Za-z0-9_-]+$/).max(512).optional()}).strict();
+export const chatCursorSchema=z.object({id:uuidSchema,createdAt:z.iso.datetime()}).strict();
