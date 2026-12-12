@@ -1,3 +1,4 @@
+import {trustedFrontendProxy} from './proxy.js';
 import { reportRouter } from './reports.js';
 import type { ReportService } from './services/reports.js';
 import { reminderRouter, metaWebhookRouter } from './reminders.js';
@@ -107,6 +108,7 @@ export function createApp({
       maxAge: 600,
     }),
   );
+  app.use(trustedFrontendProxy(config.proxySharedSecret));
   app.get('/healthz', (_req, res) => res.json({ status: 'ok' }));
   app.get('/readyz', async (_req, res) => {
     try {

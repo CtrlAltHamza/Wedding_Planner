@@ -1,6 +1,7 @@
 name: Security
 
 on:
+  workflow_call:
   push:
     branches: [main]
   pull_request:
@@ -11,7 +12,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: security-${{ github.ref }}
+  group: security-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -68,7 +69,16 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        app: [api, web]
+        include:
+          - app: api
+            dockerfile: apps/api/Dockerfile
+            target: runtime
+          - app: web
+            dockerfile: apps/web/Dockerfile
+            target: runtime
+          - app: migrate
+            dockerfile: apps/api/Dockerfile
+            target: migration
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -76,7 +86,9 @@ jobs:
       - name: Build image for scanning
         env:
           APP: ${{ matrix.app }}
-        run: docker build -f "apps/$APP/Dockerfile" -t "wedding-planner-$APP:scan" .
+          DOCKERFILE: ${{ matrix.dockerfile }}
+          TARGET: ${{ matrix.target }}
+        run: docker build -f "$DOCKERFILE" --target "$TARGET" -t "wedding-planner-$APP:scan" .
       - uses: aquasecurity/trivy-action@475ab18123c21804f6ef7a5d0f5c80d7f136cc78
         with:
           version: v0.77.0

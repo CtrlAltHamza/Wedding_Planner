@@ -1,0 +1,87 @@
+name: Release
+on:
+  push:
+    branches: [main]
+    paths: [package.json]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: release-main
+  cancel-in-progress: false
+jobs:
+  plan:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    outputs:
+      needed: ${{ steps.version.outputs.needed }}
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version-file: .nvmrc
+      - id: version
+        run: node scripts/release-notes.mjs
+  checks:
+    needs: plan
+    if: needs.plan.outputs.needed == 'true'
+    uses: ./.github/workflows/ci.yml
+  security:
+    needs: plan
+    if: needs.plan.outputs.needed == 'true'
+    permissions:
+      contents: read
+      security-events: write
+      pull-requests: read
+    uses: ./.github/workflows/security.yml
+  browser:
+    needs: plan
+    if: needs.plan.outputs.needed == 'true'
+    uses: ./.github/workflows/e2e.yml
+  images:
+    needs: [plan, checks, security, browser]
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/docker.yml
+    with:
+      version: ${{ needs.plan.outputs.version }}
+  publish:
+    needs: [plan, images]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version-file: .nvmrc
+      - name: Create the verified semantic release
+        env:
+          VERSION: ${{ needs.plan.outputs.version }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          node scripts/release-notes.mjs
+          git config user.name CtrlAltHamza
+          git config user.email mhamzakhurram121@gmail.com
+          git tag -a "v$VERSION" -m "Wedding Planner v$VERSION"
+          git push origin "v$VERSION"
+          gh release create "v$VERSION" --verify-tag --title "Wedding Planner v$VERSION" --notes-file RELEASE_NOTES.md
+  deploy:
+    needs: [plan, publish]
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+      security-events: write
+      pull-requests: read
+    uses: ./.github/workflows/deploy.yml
+    with:
+      version: ${{ needs.plan.outputs.version }}
+    secrets: inherit

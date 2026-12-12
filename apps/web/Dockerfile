@@ -7,6 +7,7 @@ COPY packages/shared/package.json packages/shared/package.json
 RUN npm ci --no-fund
 COPY packages/shared packages/shared
 COPY apps/web apps/web
+ARG VITE_API_ORIGIN
 RUN npm run build --workspace @wedding-planner/shared && npm run build --workspace @wedding-planner/web
 
 FROM nginx/nginx-unprivileged:1.30.9-alpine-slim@sha256:169b069632fc542f6cee7a4bc7df2c50c27364faa26df14a0fbff44ea2092607 AS runtime

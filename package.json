@@ -26,7 +26,7 @@
     "typecheck": "npm run build --workspace @wedding-planner/shared && npm run typecheck --workspaces --if-present && tsc -p tsconfig.e2e.json",
     "test": "vitest run --coverage",
     "test:watch": "vitest",
-    "check:foundation": "node --test scripts/foundation.test.mjs",
+    "check:foundation": "node --test scripts/*.test.mjs",
     "check": "npm run check:foundation && npm run lint && npm run format:check && npm run typecheck && npm test && npm run build",
     "pretest": "npm run build --workspace @wedding-planner/shared && npm run font:prepare --workspace @wedding-planner/api",
     "test:e2e": "playwright test",
@@ -46,7 +46,8 @@
     "vite": "6.4.6",
     "@vitest/coverage-v8": "4.1.12",
     "@playwright/test": "1.66.0",
-    "@axe-core/playwright": "4.14.1"
+    "@axe-core/playwright": "4.14.1",
+    "@vercel/functions": "3.10.4"
   },
   "overrides": {
     "vite": "$vite"

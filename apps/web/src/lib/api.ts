@@ -1,3 +1,4 @@
+import {configuredBackendOrigin} from './endpoints';
 export interface User {
   id: string;
   displayName: string;
@@ -146,20 +147,20 @@ export async function publicApi<T>(path: string, input: unknown): Promise<T> {
   if (!response.ok) throw await failure(response);
   return response.json() as Promise<T>;
 }
-async function request(path: string, init: RequestInit = {}, retried = false): Promise<Response> {
+async function request(path: string, init: RequestInit = {}, retried = false, binary = false): Promise<Response> {
   endpoint(path);
   if (!accessToken) await refreshSession();
   const headers = new Headers(init.headers);
   if (accessToken) headers.set('Authorization', 'Bearer ' + accessToken);
-  const response = await fetch(endpoint(path), {
+  const response = await fetch(binary && configuredBackendOrigin ? configuredBackendOrigin + endpoint(path) : endpoint(path), {
     ...init,
     headers,
-    credentials: 'include',
+    credentials: binary && configuredBackendOrigin ? 'omit' : 'include',
     redirect: 'error',
   });
   if (response.status === 401 && !retried) {
     await refreshSession();
-    return request(path, init, true);
+    return request(path, init, true, binary);
   }
   if (!response.ok) {
     if (response.status === 401) assign(null);
@@ -167,8 +168,8 @@ async function request(path: string, init: RequestInit = {}, retried = false): P
   }
   return response;
 }
-export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
-  const response = await request(path, init);
+export async function api<T>(path: string, init: RequestInit = {}, binary = false): Promise<T> {
+  const response = await request(path, init, false, binary);
   if (response.status === 204) return undefined as T;
   return response.json() as Promise<T>;
 }
@@ -180,14 +181,14 @@ export function json<T>(path: string, method: string, body: unknown) {
   });
 }
 export async function download(path: string) {
-  return (await request(path)).blob();
+  return (await request(path, {}, false, true)).blob();
 }
 export async function upload<T>(path: string, data: Blob, type: string, filename?: string) {
   return api<T>(path, {
     method: 'POST',
     headers: { 'Content-Type': type, ...(filename ? { 'X-Filename': filename } : {}) },
     body: data,
-  });
+  }, true);
 }
 export async function socketToken() {
   if (!accessToken) await refreshSession();

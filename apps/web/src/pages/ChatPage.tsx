@@ -4,6 +4,7 @@ import { useOutletContext } from 'react-router-dom';
 import { io } from 'socket.io-client';
 import type { Socket } from 'socket.io-client';
 import { chatBodySchema } from '@wedding-planner/shared';
+import {configuredBackendOrigin} from '../lib/endpoints';
 import { api, refreshSession, socketToken } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import { queryClient } from '../lib/query';
@@ -70,7 +71,7 @@ export function ChatPage() {
     const rooms = joined.current;
     let stopped = false,
       reconnect: ReturnType<typeof setTimeout> | undefined;
-    const client = io({
+    const client = io(configuredBackendOrigin,{
       autoConnect: false,
       transports: ['websocket', 'polling'],
       auth: (callback) => {

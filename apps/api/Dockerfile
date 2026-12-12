@@ -10,9 +10,11 @@ COPY apps/api apps/api
 RUN npm run build --workspace @wedding-planner/shared && npm run build --workspace @wedding-planner/api
 
 FROM build AS migration
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack /opt/yarn-* /root/.npm \
+    && rm -f /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack /usr/local/bin/yarn /usr/local/bin/yarnpkg
 USER node
 WORKDIR /app/apps/api
-CMD ["npm", "run", "db:migrate"]
+CMD ["node", "--env-file-if-exists=.env", "scripts/migrate.mjs"]
 
 FROM node:24.24.0-alpine3.25@sha256:0b019592717d952c939500c73f855a8441f7b6d0b9ad4b4cdcaf086c7de477c4 AS runtime
 ENV NODE_ENV=production
