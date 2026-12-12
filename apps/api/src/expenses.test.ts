@@ -33,6 +33,7 @@ describe.skipIf(!testUrl)('expense, budget, payment and receipt boundaries',()=>
   f={owner:users[0].id,viewer:users[1].id,outsider:users[2].id,wedding,other,event,foreignEvent,ownerToken:sessions[0]!.accessToken,viewerToken:sessions[1]!.accessToken,outsiderToken:sessions[2]!.accessToken};
  });
  afterAll(()=>db.end());
+ const endpoint=(method:'get'|'delete',path:string)=>{const agent=request(app);return agent[method](path);};
  const base=()=>'/api/weddings/'+f.wedding;
  const sample=(extra:Record<string,unknown>={})=>({eventId:f.event,description:'Synthetic hall',amountMinor:100,category:'hall',...extra});
  const create=()=>service.create(f.wedding,f.owner,sample());
@@ -48,7 +49,7 @@ describe.skipIf(!testUrl)('expense, budget, payment and receipt boundaries',()=>
   expect((await service.list(f.wedding,f.owner,{})).total).toBe(1);
   expect((await request(app).get(base()+'/expenses?sort=unknown').auth(f.ownerToken,{type:'bearer'})).status).toBe(400);
   expect((await request(app).delete(base()+'/expenses/'+id).auth(f.ownerToken,{type:'bearer'})).status).toBe(204);
-  for(const method of ['get','delete'] as const)expect((await request(app)[method](base()+'/expenses/'+id).auth(f.ownerToken,{type:'bearer'})).status).toBe(404);
+  for(const method of ['get','delete'] as const)expect((await endpoint(method,base()+'/expenses/'+id).auth(f.ownerToken,{type:'bearer'})).status).toBe(404);
   expect((await request(app).patch(base()+'/expenses/'+id).auth(f.ownerToken,{type:'bearer'}).send({description:'Gone'})).status).toBe(404);
  });
  it('rejects floating, negative, excessive and mass-assigned amounts or mismatched currency/references',async()=>{
@@ -121,7 +122,7 @@ describe.skipIf(!testUrl)('expense, budget, payment and receipt boundaries',()=>
    expect((await request(app).post(path).auth(f.ownerToken,{type:'bearer'}).set('Content-Type',type).set('X-Filename',filename).send(file)).status).toBe(400);
   expect((await request(app).post(path).auth(f.ownerToken,{type:'bearer'}).set('Content-Type','application/pdf').set('X-Filename','big.pdf').send(Buffer.alloc(5242881))).status).toBe(413);
   expect((await request(app).delete(path+'/'+id).auth(f.ownerToken,{type:'bearer'})).status).toBe(204);
-  for(const method of ['get','delete'] as const)expect((await request(app)[method](path+'/'+id).auth(f.ownerToken,{type:'bearer'})).status).toBe(404);
+  for(const method of ['get','delete'] as const)expect((await endpoint(method,path+'/'+id).auth(f.ownerToken,{type:'bearer'})).status).toBe(404);
   const audit=(await db.query("SELECT action FROM audit_logs WHERE wedding_id=$1 AND entity_id=$2 ORDER BY created_at",[f.wedding,id])).rows;
   expect(audit.map(a=>a.action)).toEqual(['receipt.uploaded','receipt.deleted']);
  });
