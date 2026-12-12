@@ -90,6 +90,7 @@ export function ExpenseForm({
           Event
           <select
             id={id + '-event'}
+            aria-label="Event"
             value={eventId}
             onChange={(e) => setEvent(e.target.value)}
             required
@@ -106,6 +107,7 @@ export function ExpenseForm({
           Category
           <select
             id={id + '-category'}
+            aria-label="Category"
             value={category}
             onChange={(e) => setCategory(e.target.value)}
           >

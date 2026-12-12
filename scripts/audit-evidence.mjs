@@ -1,6 +1,7 @@
 import { readdir, readFile } from 'node:fs/promises';
 if (process.env.CI && process.env.E2E_EVIDENCE === 'true') {
   const paths = await readdir('test-results', { recursive: true }).catch(() => []);
+  for(const path of paths.filter(value=>value.endsWith('/error-context.md')).slice(0,4)){console.log('BROWSER_CONTEXT_BEGIN '+path);console.log((await readFile('test-results/'+path,'utf8')).slice(0,14000));console.log('BROWSER_CONTEXT_END');}
   const selected = [
     paths.find((path) => path.includes('desktop-chromium') && path.endsWith('/light-overview.png')),
     paths.find(
