@@ -9,9 +9,12 @@ test('WCAG 2.1 AA audit, responsive layouts and keyboard help',async({page},test
  await audit('login');
  await account(page);await wedding(page);
  for(const theme of ['light','dark']){
-  await page.evaluate(value=>{document.documentElement.dataset.theme=value;localStorage.setItem('wedding-planner-theme',value);},theme);
+
   for(const path of ['','events','guests','tasks','vendors','expenses','chat','reminders','reports','settings']){
-   await navigate(page,path);await expect(page.getByText('Bringing the details together.')).toHaveCount(0);
+   await navigate(page,path);
+   const themeButton=page.getByRole('button',{name:'Switch to '+theme+' mode',exact:true});if(await themeButton.isVisible())await themeButton.click();
+   await expect(page.locator('html')).toHaveAttribute('data-theme',theme);
+   await expect(page.locator('body')).toHaveCSS('color',theme==='dark'?'rgb(241, 242, 233)':'rgb(37, 59, 48)');await expect(page.getByText('Bringing the details together.')).toHaveCount(0);
    await expect(page.locator('main .spinner:visible')).toHaveCount(0);
    await audit(theme+'-'+(path||'overview'));
    expect.soft(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),'Page must fit viewport').toBe(true);

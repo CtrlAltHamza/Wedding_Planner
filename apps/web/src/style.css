@@ -5,8 +5,8 @@
 }
 :root {
   font-family: 'Segoe UI', Arial, sans-serif;
-  color: #253b30;
-  background: #f8f7f2;
+  color: var(--ink);
+  background: var(--bg);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
